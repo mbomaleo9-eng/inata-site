@@ -430,6 +430,7 @@ async function onSession(s) {
 }
 sb.auth.onAuthStateChange((event, s) => {
   if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; authMode('newpass'); document.querySelectorAll('main > section').forEach(x => { x.hidden = x.id !== 'v-auth'; }); $('tabs').hidden = true; return; }
+  if (event === 'SIGNED_IN' && session && s && session.user.id === s.user.id) { session = s; return; }
   if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') setTimeout(() => onSession(s), 0);
 });
 $('loginBtn').addEventListener('click', () => { show('auth'); authMode('login'); });
