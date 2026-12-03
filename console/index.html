@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console Inata</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  poste de pilotage d'un palace : sobre, dense, aucune ambiguïté sur l'état d'une chambre ou d'une alerte.
+   IDEA   le tableau de la loge de réception : chaque chambre, chaque client, chaque personne de service à sa place.
+   PICTURE le planning des chambres étage par étage, et le bandeau rouge des alertes de sécurité.
+   COLOUR et TYPE thème unique de nuit (tablettes en service continu) : bleu marine, or champagne, rouge d'alerte ; Syne et Manrope.
+   LAYOUT barre latérale des modules à gauche, contenu à droite ; sous 900 px, modules en bandeau défilant. */
+:root{color-scheme:dark;--bg:#0b1322;--panel:#13213a;--panel2:#182a48;--ink:#f1ece2;--text:#cfd5df;--muted:#8f99aa;--line:#24365a;
+  --gold:#d4b27a;--gold2:#b08d57;--ok:#7fc28b;--warn:#e7b85d;--bad:#ef6f5f;--blue:#7fb0e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,"Segoe UI",sans-serif;color:var(--ink);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:26px}h2{font-size:19px}h3{font-size:16px}
+p{margin:0 0 10px}a{color:var(--gold)}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{background:#08101d;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font:700 22px Syne,sans-serif;color:var(--ink);padding:0 10px 14px}.brand small{display:block;font:600 12px Manrope,sans-serif;color:var(--gold);letter-spacing:.04em}
+aside button.nav{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:6px;color:var(--text);font-weight:600;min-height:24px}
+aside button.nav:hover{background:var(--panel)}aside button.nav[aria-current=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--gold)}
+aside button.nav:focus-visible{outline:2px solid var(--gold)}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center;padding:0 6px}
+.badge.g{background:var(--gold2);color:#0b1322}
+.me{margin-top:auto;border-top:1px solid var(--line);padding:12px 10px 0;font-size:13px;color:var(--muted)}
+.me b{display:block;color:var(--ink);font-size:14px}
+main{padding:20px clamp(14px,3vw,32px) 60px}
+.alarm{display:none;background:var(--bad);color:#fff;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-weight:700;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.alarm.on{display:flex;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(239,111,95,.35)}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font:700 30px Syne,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--muted)}
+.kpi.alert b{color:var(--bad)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;border-bottom:1px solid var(--line);padding:8px 10px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,currentColor 16%,transparent)}
+.s-demande{color:var(--warn)}.s-confirmee{color:var(--blue)}.s-arrivee{color:var(--ok)}.s-partie,.s-annulee,.s-non_presentee{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:6px;border:0;font:700 14px Manrope,sans-serif;cursor:pointer;background:var(--gold);color:#0b1322}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.red{background:var(--bad);color:#fff}.btn.green{background:var(--ok);color:#0b1322}.btn.small{min-height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+form{display:grid;gap:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+input,select,textarea{width:100%;font:15px Manrope,sans-serif;color:var(--ink);background:#0e1a2f;border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:42px}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.filters>*{flex:1 1 160px}
+.msg{border-left:3px solid var(--gold);background:var(--panel2);padding:9px 13px;border-radius:0 6px 6px 0;color:var(--ink);font-size:14px}
+.msg.err{border-color:var(--bad)}.msg.ok{border-color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:8px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:#0f1b30;border-left:1px solid var(--line);z-index:30;overflow-y:auto;padding:20px;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.grid{border-collapse:separate;border-spacing:2px;font-size:12px}
+.grid th{padding:4px;text-align:center;font-size:11px}.grid td{padding:0;border:0;height:30px;min-width:38px;text-align:center;background:#101d33;border-radius:3px}
+.grid td.room{background:none;text-align:left;padding:0 8px 0 0;white-space:nowrap;min-width:150px}
+.grid td.occ{background:var(--blue);color:#0b1322;font-weight:700;cursor:pointer}.grid td.occ.in{background:var(--ok)}.grid td.occ.dem{background:var(--warn)}
+.mn{font-size:11px;font-weight:700;border:0;border-radius:99px;padding:2px 8px;cursor:pointer;margin-left:6px}
+.mn-propre{background:#244a32;color:var(--ok)}.mn-a_faire{background:#4a2a24;color:var(--bad)}.mn-en_cours{background:#4a3c1e;color:var(--warn)}.mn-inspectee{background:#1f3550;color:var(--blue)}
+.chat{display:grid;gap:8px;max-height:52vh;overflow-y:auto;padding:4px}
+.bub{max-width:80%;padding:9px 13px;border-radius:12px;background:var(--panel2);font-size:14px}.bub.staff{justify-self:end;background:#3a3020}
+.bub small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.conv{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+.conv .list button{all:unset;display:block;cursor:pointer;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;box-sizing:border-box}
+.conv .list button[aria-current=true]{background:var(--panel2)}
+.ph{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font:700 18px Syne,sans-serif;flex:none}
+.staff{display:flex;gap:12px;align-items:center}
+.alert-item{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:14px;background:var(--panel);display:grid;gap:8px}
+.alert-item.done{border-left-color:var(--muted);opacity:.75}.alert-item.taken{border-left-color:var(--warn)}
+.login{max-width:420px;margin:12vh auto;padding:0 16px}
+[hidden]{display:none!important}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:2px}.brand,.me{display:none}aside button.nav{white-space:nowrap}.cols,.conv{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.alarm.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="login" id="loginView" hidden>
+  <div class="brand" style="padding:0 0 16px;font-size:30px">Inata<small>Console de pilotage</small></div>
+  <form id="f-login" class="panel">
+    <h2>Connexion du personnel</h2>
+    <div><label for="l-mail">Adresse e-mail</label><input id="l-mail" type="email" autocomplete="email" required></div>
+    <div><label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Se connecter</button>
+    <p class="msg" id="loginMsg" hidden></p>
+    <p style="font-size:13px;color:var(--muted);margin:0">Accès réservé au personnel nommé par l'administrateur. Le compte se crée d'abord dans l'espace client, puis l'administrateur l'ajoute au personnel.</p>
+  </form>
+</div>
+
+<div class="app" id="appView" hidden>
+  <aside id="nav">
+    <div class="brand">Inata<small>CONSOLE</small></div>
+    <div class="me" id="me"></div>
+  </aside>
+  <main>
+    <div class="alarm" id="alarm" role="alert"><span id="alarmTxt"></span><button class="btn small" style="background:#fff;color:#9b2a1d" id="alarmGo">Voir les alertes</button></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="veil" id="veil" hidden></div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL = 'https://tzqndfiqftfxfhcjzjmv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VHL9uGW6U_XuyIhEyNFrqg_w1vpbxa9'; // clé publique ; les droits réels sont dans les règles de la base
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const say = (el, t, k) => { el.hidden = !t; el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const TODAY = () => iso(new Date());
+const fd = s => s ? new Date(s + (s.length === 10 ? 'T00:00' : '')).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+const fdt = s => new Date(s).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const nights = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 86400000);
+const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const fr = e => (e && (e.message || e.error_description)) || String(e);
+const ST = { demande: 'Demande', confirmee: 'Confirmée', arrivee: 'En séjour', partie: 'Partie', annulee: 'Annulée', non_presentee: 'Non présentée' };
+const pill = s => `<span class="pill s-${esc(s)}">${esc(ST[s] || s)}</span>`;
+const ROLES = { admin: 'Administrateur', direction: 'Direction', reception: 'Réception', gouvernante: 'Gouvernante', restauration: 'Restauration', evenements: 'Événements', commercial: 'Commercial', securite: 'Sécurité', conciergerie: 'Conciergerie' };
+const SERVICES = { referent: 'Référent', majordome: 'Majordome', room_service: 'Room service', menage: 'Ménage', conciergerie: 'Conciergerie', securite: 'Sécurité', chauffeur: 'Chauffeur', restauration: 'Restauration' };
+const ATYPE = { identite_non_conforme: 'Personne non conforme à la photo', menace: 'Menace ou comportement suspect', urgence_medicale: 'Urgence médicale', autre: 'Autre' };
+const DST = { recue: 'Reçue', en_etude: 'En étude', info_requise: 'Informations demandées', acceptee: 'Acceptée', refusee: 'Non retenue' };
+const SUITE = { ambassadeur: 'Suite Ambassadeur', presidentielle: 'Suite Présidentielle', royale: 'Suite Royale Inata' };
+
+if (!window.supabase) { document.body.innerHTML = '<p class="msg err" style="margin:40px">Le service ne s’est pas chargé. Vérifiez la connexion internet puis rechargez.</p>'; }
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let me = null, cats = [], current = '', alertChan = null, msgChan = null, openAlerts = 0;
+
+// --- modules et droits -------------------------------------------------------------------
+const MODULES = [
+  ['tableau', 'Tableau de bord', ['admin', 'direction', 'reception', 'commercial']],
+  ['reservations', 'Réservations', ['admin', 'direction', 'reception', 'commercial']],
+  ['planning', 'Planning des chambres', ['admin', 'direction', 'reception', 'gouvernante']],
+  ['securite', 'Sécurité', ['admin', 'direction', 'reception', 'securite']],
+  ['messages', 'Messages clients', ['admin', 'direction', 'reception', 'conciergerie', 'securite', 'gouvernante', 'restauration', 'evenements', 'commercial']],
+  ['demandes', 'Demandes officielles', ['admin', 'direction']],
+  ['clients', 'Clients et fidélité', ['admin', 'direction', 'reception', 'commercial']],
+  ['activites', 'Activités', ['admin', 'direction', 'evenements', 'restauration']],
+  ['personnel', 'Personnel et droits', ['admin']],
+  ['tarifs', 'Tarifs et chambres', ['admin', 'direction']]
+];
+const can = m => MODULES.find(x => x[0] === m)?.[2].includes(me?.role);
+const isDir = () => ['admin', 'direction'].includes(me?.role);
+
+function buildNav() {
+  const nav = $('nav'); nav.querySelectorAll('button.nav').forEach(b => b.remove());
+  const meBox = $('me');
+  MODULES.filter(m => can(m[0])).forEach(([id, label]) => {
+    const b = document.createElement('button'); b.className = 'nav'; b.dataset.m = id; b.innerHTML = `<span>${esc(label)}</span><span id="bdg-${id}"></span>`;
+    b.addEventListener('click', () => go(id)); nav.insertBefore(b, meBox);
+  });
+  meBox.innerHTML = `<b>${esc(me.nom)}</b>${esc(ROLES[me.role])}<br><button class="btn ghost small" id="logout" style="margin-top:10px">Se déconnecter</button>`;
+  $('logout').addEventListener('click', () => sb.auth.signOut());
+}
+function go(m) {
+  if (!can(m)) m = MODULES.find(x => can(x[0]))?.[0];
+  current = m; closeDrawer();
+  document.querySelectorAll('aside button.nav').forEach(b => b.setAttribute('aria-current', String(b.dataset.m === m)));
+  if (msgChan && m !== 'messages') { sb.removeChannel(msgChan); msgChan = null; }
+  history.replaceState(null, '', '#' + m);
+  $('view').innerHTML = '<div class="empty">Chargement…</div>';
+  ({ tableau: vTableau, reservations: vReservations, planning: vPlanning, securite: vSecurite, messages: vMessages, demandes: vDemandes, clients: vClients, activites: vActivites, personnel: vPersonnel, tarifs: vTarifs })[m]();
+}
+const head = (t, extra = '') => `<div class="head"><h1>${esc(t)}</h1><div class="acts">${extra}</div></div>`;
+function openDrawer(html) { $('drawer').innerHTML = `<div style="display:flex;justify-content:flex-end"><button class="btn ghost small" id="dClose">Fermer</button></div>` + html; $('drawer').hidden = false; $('veil').hidden = false; $('dClose').addEventListener('click', closeDrawer); }
+function closeDrawer() { $('drawer').hidden = true; $('veil').hidden = true; }
+$('veil').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// --- session ---------------------------------------------------------------------------------
+sb.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => boot(s), 0); });
+let booted = null;
+async function boot(s) {
+  if (s && booted === s.user.id) return;
+  booted = s ? s.user.id : null;
+  if (!s) { $('appView').hidden = true; $('loginView').hidden = false; if (alertChan) { sb.removeChannel(alertChan); alertChan = null; } return; }
+  const { data, error } = await sb.from('personnel').select('user_id,nom,role,fonction,actif').eq('user_id', s.user.id).maybeSingle();
+  if (error || !data || !data.actif) { $('loginView').hidden = false; $('appView').hidden = true; say($('loginMsg'), 'Ce compte n’est pas enregistré comme membre actif du personnel. Demandez à l’administrateur de vous ajouter.', 'err'); await sb.auth.signOut(); booted = null; return; }
+  me = data; $('loginView').hidden = true; $('appView').hidden = false;
+  const { data: c } = await sb.from('categories_chambre').select('*').order('ordre'); cats = c || [];
+  buildNav(); watchAlerts();
+  const h = location.hash.slice(1); go(MODULES.some(m => m[0] === h) ? h : MODULES.find(x => can(x[0]))[0]);
+}
+$('f-login').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('l-mail').value.trim(), password: $('l-pass').value });
+  b.disabled = false; if (error) say($('loginMsg'), /Invalid login/i.test(error.message) ? 'Adresse e-mail ou mot de passe incorrect.' : fr(error), 'err');
+});
+
+// --- alertes en temps réel (bandeau rouge sur tous les écrans) ----------------------------------
+function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .3); o.start(a.currentTime + t); o.stop(a.currentTime + t + .3); }); } catch (e) {} }
+async function countAlerts() {
+  if (!can('securite')) return;
+  const { count } = await sb.from('alertes_securite').select('id', { count: 'exact', head: true }).eq('statut', 'ouverte');
+  openAlerts = count || 0;
+  $('alarm').classList.toggle('on', openAlerts > 0);
+  $('alarmTxt').textContent = openAlerts ? `${openAlerts} alerte${openAlerts > 1 ? 's' : ''} de sécurité en attente de prise en charge` : '';
+  const b = $('bdg-securite'); if (b) b.innerHTML = openAlerts ? `<span class="badge">${openAlerts}</span>` : '';
+}
+function watchAlerts() {
+  if (!can('securite') || alertChan) return;
+  countAlerts();
+  alertChan = sb.channel('alertes').on('postgres_changes', { event: '*', schema: 'public', table: 'alertes_securite' }, p => {
+    if (p.eventType === 'INSERT') beep();
+    countAlerts(); if (current === 'securite') vSecurite(); if (current === 'tableau') vTableau();
+  }).subscribe();
+}
+$('alarmGo').addEventListener('click', () => go('securite'));
+
+// --- tableau de bord ------------------------------------------------------------------------------
+async function vTableau() {
+  const t = TODAY();
+  const q = sb.from('reservations').select('id,reference,nom_client,categorie_code,chambre_numero,date_arrivee,date_depart,statut,categories_chambre(nom)');
+  const [{ data: res, error }, dem] = await Promise.all([q.in('statut', ['demande', 'confirmee', 'arrivee']).gte('date_depart', t).order('date_arrivee'),
+    isDir() ? sb.from('demandes_officielles').select('id', { count: 'exact', head: true }).in('statut', ['recue', 'en_etude']) : Promise.resolve({ count: null })]);
+  if (current !== 'tableau') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const arr = res.filter(r => r.statut === 'confirmee' && r.date_arrivee === t), dep = res.filter(r => r.statut === 'arrivee' && r.date_depart === t);
+  const inh = res.filter(r => r.statut === 'arrivee'), pend = res.filter(r => r.statut === 'demande');
+  const tonight = res.filter(r => ['confirmee', 'arrivee'].includes(r.statut) && r.date_arrivee <= t && r.date_depart > t).length;
+  const rowsOf = list => list.length ? `<div class="scroll"><table><tr><th>Client</th><th>Catégorie</th><th>Chambre</th><th>Statut</th></tr>${list.map(r => `<tr class="click" data-r="${esc(r.id)}"><td>${esc(r.nom_client)}<br><small style="color:var(--muted)">${esc(r.reference)}</small></td><td>${esc(r.categories_chambre?.nom)}</td><td>${esc(r.chambre_numero || '—')}</td><td>${pill(r.statut)}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun</div>';
+  $('view').innerHTML = head('Tableau de bord', `<span style="color:var(--muted)">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>`) + `
+    <div class="kpis"><div class="kpi"><b>${arr.length}</b><span>Arrivées aujourd’hui</span></div><div class="kpi"><b>${dep.length}</b><span>Départs aujourd’hui</span></div>
+    <div class="kpi"><b>${inh.length}</b><span>Clients en séjour</span></div><div class="kpi"><b>${Math.round(tonight / 126 * 100)} %</b><span>Occupation ce soir (${tonight} / 126)</span></div>
+    <div class="kpi"><b>${pend.length}</b><span>Demandes de réservation à traiter</span></div>${dem.count !== null ? `<div class="kpi"><b>${dem.count}</b><span>Demandes officielles en attente</span></div>` : ''}
+    ${can('securite') ? `<div class="kpi ${openAlerts ? 'alert' : ''}"><b>${openAlerts}</b><span>Alertes de sécurité ouvertes</span></div>` : ''}</div>
+    <div class="cols"><div class="panel"><h2 style="margin-bottom:10px">Arrivées du jour</h2>${rowsOf(arr)}</div><div class="panel"><h2 style="margin-bottom:10px">Départs du jour</h2>${rowsOf(dep)}</div></div>
+    <div class="panel" style="margin-top:16px"><h2 style="margin-bottom:10px">Demandes de réservation à confirmer</h2>${rowsOf(pend)}</div>`;
+  $('view').querySelectorAll('[data-r]').forEach(tr => tr.addEventListener('click', () => openReservation(tr.dataset.r)));
+}
+
+// --- réservations ----------------------------------------------------------------------------------
+async function vReservations() {
+  $('view').innerHTML = head('Réservations', can('reservations') ? '<button class="btn" id="newRes">Nouvelle réservation</button>' : '') + `
+    <div class="filters"><select id="fSt"><option value="actives">Demandes, confirmées et en séjour</option><option value="demande">Demandes</option><option value="confirmee">Confirmées</option><option value="arrivee">En séjour</option><option value="toutes">Toutes</option></select>
+    <input id="fQ" placeholder="Nom du client ou référence"><input id="fD" type="date" title="Présent à cette date"></div><div id="resTable"></div>`;
+  $('newRes').addEventListener('click', () => resForm());
+  ['fSt', 'fQ', 'fD'].forEach(i => $(i).addEventListener(i === 'fQ' ? 'input' : 'change', loadResTable));
+  loadResTable();
+}
+async function loadResTable() {
+  let q = sb.from('reservations').select('id,reference,nom_client,email_client,categorie_code,chambre_numero,date_arrivee,date_depart,adultes,enfants,statut,canal,categories_chambre(nom)').order('date_arrivee', { ascending: false }).limit(200);
+  const st = $('fSt').value; if (st === 'actives') q = q.in('statut', ['demande', 'confirmee', 'arrivee']); else if (st !== 'toutes') q = q.eq('statut', st);
+  const d = $('fD').value; if (d) q = q.lte('date_arrivee', d).gt('date_depart', d);
+  const term = $('fQ').value.trim(); if (term) q = q.or(`nom_client.ilike.%${term.replace(/[%,()]/g, '')}%,reference.ilike.%${term.replace(/[%,()]/g, '')}%`);
+  const { data, error } = await q;
+  if (error) { $('resTable').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  $('resTable').innerHTML = data.length ? `<div class="panel scroll"><table><tr><th>Référence</th><th>Client</th><th>Catégorie</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Canal</th><th>Statut</th></tr>${data.map(r => `<tr class="click" data-r="${esc(r.id)}"><td>${esc(r.reference)}</td><td>${esc(r.nom_client)}</td><td>${esc(r.categories_chambre?.nom)}</td><td>${esc(r.chambre_numero || '—')}</td><td>${fd(r.date_arrivee)}</td><td>${fd(r.date_depart)}</td><td>${esc(r.canal)}</td><td>${pill(r.statut)}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune réservation pour ces critères.</div>';
+  $('resTable').querySelectorAll('[data-r]').forEach(tr => tr.addEventListener('click', () => openReservation(tr.dataset.r)));
+}
+function resForm(pref = {}) {
+  const t = TODAY();
+  openDrawer(`<h2>Nouvelle réservation</h2><p style="color:var(--muted);font-size:14px;margin-top:6px">Pour un client au comptoir, au téléphone, d’une agence, ou après acceptation d’une demande officielle.</p>
+  <form id="f-res"><div class="row"><div><label for="r-nom">Nom du client</label><input id="r-nom" required value="${esc(pref.nom || '')}"></div><div><label for="r-mail">E-mail (relie au compte client s’il existe)</label><input id="r-mail" type="email" value="${esc(pref.email || '')}"></div></div>
+  <div class="row"><div><label for="r-tel">Téléphone</label><input id="r-tel" value="${esc(pref.tel || '')}"></div><div><label for="r-cat">Catégorie</label><select id="r-cat">${cats.map(c => `<option value="${esc(c.code)}" ${pref.cat === c.code ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div></div>
+  <div class="row"><div><label for="r-in">Arrivée</label><input id="r-in" type="date" required value="${esc(pref.in || t)}"></div><div><label for="r-out">Départ</label><input id="r-out" type="date" required value="${esc(pref.out || iso(addDays(new Date(), 1)))}"></div><div><label for="r-ad">Adultes</label><input id="r-ad" type="number" min="1" max="8" value="${esc(pref.ad || 1)}"></div><div><label for="r-ch">Enfants</label><input id="r-ch" type="number" min="0" max="8" value="0"></div></div>
+  <div class="row"><div><label for="r-canal">Canal</label><select id="r-canal"><option value="reception">Réception</option><option value="telephone">Téléphone</option><option value="agence">Agence</option><option value="autre" ${pref.canal === 'autre' ? 'selected' : ''}>Autre</option></select></div><div><label for="r-st">Statut</label><select id="r-st"><option value="confirmee">Confirmée</option><option value="demande">Demande</option></select></div></div>
+  <div><label for="r-note">Demandes particulières</label><textarea id="r-note" maxlength="1000">${esc(pref.note || '')}</textarea></div>
+  <button class="btn" type="submit">Enregistrer la réservation</button><p class="msg" id="rMsg" hidden></p></form>`);
+  $('f-res').addEventListener('submit', async e => {
+    e.preventDefault(); const v = id => $(id).value.trim();
+    if (v('r-out') <= v('r-in')) { say($('rMsg'), 'Le départ doit suivre l’arrivée.', 'err'); return; }
+    let client_id = pref.client_id || null;
+    if (!client_id && v('r-mail')) { const { data: p } = await sb.from('profils').select('id').ilike('email', v('r-mail')).maybeSingle(); client_id = p?.id || null; }
+    const { data, error } = await sb.from('reservations').insert({ nom_client: v('r-nom'), email_client: v('r-mail') || null, telephone_client: v('r-tel') || null, client_id, categorie_code: v('r-cat'),
+      date_arrivee: v('r-in'), date_depart: v('r-out'), adultes: +v('r-ad') || 1, enfants: +v('r-ch') || 0, canal: v('r-canal'), statut: v('r-st'), demandes_speciales: v('r-note') || null }).select('id,reference').single();
+    if (error) { say($('rMsg'), fr(error), 'err'); return; }
+    if (current === 'reservations') loadResTable();
+    openReservation(data.id);
+  });
+}
+async function openReservation(id) {
+  const { data: r, error } = await sb.from('reservations').select('*,categories_chambre(nom,sur_demande)').eq('id', id).single();
+  if (error) { openDrawer(`<p class="msg err">${esc(fr(error))}</p>`); return; }
+  const editable = can('reservations');
+  openDrawer(`<div style="color:var(--muted);font-size:13px">${esc(r.reference)} · créée le ${fdt(r.created_at)} · canal ${esc(r.canal)}</div>
+    <h2 style="margin:6px 0 8px">${esc(r.nom_client)}</h2>${pill(r.statut)}${r.client_id ? ' <span class="pill" style="color:var(--gold)">Compte client</span>' : ''}
+    <dl class="kv" style="margin-top:14px"><dt>Catégorie</dt><dd>${esc(r.categories_chambre?.nom)}</dd><dt>Séjour</dt><dd>${fd(r.date_arrivee)} au ${fd(r.date_depart)} · ${nights(r.date_arrivee, r.date_depart)} nuits</dd>
+    <dt>Personnes</dt><dd>${esc(r.adultes)} adulte(s), ${esc(r.enfants)} enfant(s)</dd><dt>Contact</dt><dd>${esc(r.email_client || '')} ${esc(r.telephone_client || '')}</dd><dt>Chambre</dt><dd id="dRoom">${esc(r.chambre_numero || 'Non attribuée')}</dd>
+    ${r.demandes_speciales ? `<dt>Demandes</dt><dd>${esc(r.demandes_speciales)}</dd>` : ''}</dl>
+    ${editable ? `<div class="sec"><h3>Chambre</h3><div class="row" style="margin-top:8px;align-items:end"><div><label for="dRoomSel">Chambres libres sur ces dates</label><select id="dRoomSel"><option value="">Chargement…</option></select></div><button class="btn" id="dRoomSet">Attribuer</button></div></div>
+    <div class="sec"><h3>Statut</h3><div class="acts" style="margin-top:8px">
+      ${r.statut === 'demande' ? '<button class="btn" data-st="confirmee">Confirmer</button>' : ''}
+      ${r.statut === 'confirmee' ? '<button class="btn green" data-st="arrivee">Enregistrer l’arrivée</button><button class="btn ghost" data-st="non_presentee">Non présentée</button>' : ''}
+      ${r.statut === 'arrivee' ? '<button class="btn green" data-st="partie">Enregistrer le départ</button>' : ''}
+      ${['demande', 'confirmee'].includes(r.statut) ? '<button class="btn ghost" data-st="annulee">Annuler la réservation</button>' : ''}</div><p class="msg" id="dMsg" hidden></p></div>` : ''}
+    <div class="sec"><h3>Équipe affectée au client</h3><p style="color:var(--muted);font-size:13px;margin:4px 0 10px">Le client voit ces personnes avec leur photo et leur horaire dans « Mon séjour ». Seules la direction et l’administration les attribuent.</p><div id="dTeam"></div>
+    ${isDir() ? `<form id="f-aff" style="margin-top:12px"><div class="row"><div><label for="a-p">Personne</label><select id="a-p"></select></div><div><label for="a-s">Service</label><select id="a-s">${Object.entries(SERVICES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label for="a-l">Libellé vu par le client</label><input id="a-l" required placeholder="Room service du matin"></div><div><label for="a-h">Horaire</label><input id="a-h" placeholder="6 h – 10 h"></div></div><button class="btn" type="submit">Affecter</button></form>` : ''}</div>
+    ${r.client_id ? `<div class="sec"><button class="btn ghost" id="dChat">Ouvrir la conversation</button></div>` : ''}`);
+  if (editable) {
+    const { data: free } = await sb.rpc('chambres_libres', { p_categorie: r.categorie_code, p_arrivee: r.date_arrivee, p_depart: r.date_depart, p_sauf: r.id });
+    $('dRoomSel').innerHTML = `<option value="">— Aucune —</option>` + (free || []).map(f => `<option ${f.numero === r.chambre_numero ? 'selected' : ''}>${esc(f.numero)}</option>`).join('');
+    $('dRoomSet').addEventListener('click', async () => {
+      const { error: e2 } = await sb.from('reservations').update({ chambre_numero: $('dRoomSel').value || null }).eq('id', r.id);
+      if (e2) say($('dMsg'), /pas_de_double/.test(e2.message) ? 'Cette chambre est déjà occupée sur ces dates.' : fr(e2), 'err'); else { $('dRoom').textContent = $('dRoomSel').value || 'Non attribuée'; say($('dMsg'), 'Chambre enregistrée.', 'ok'); }
+    });
+    $('drawer').querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', async () => {
+      if (b.dataset.st === 'arrivee' && !$('dRoomSel').value && !r.chambre_numero) { say($('dMsg'), 'Attribuez une chambre avant d’enregistrer l’arrivée.', 'err'); return; }
+      if (b.dataset.st === 'annulee' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Confirmer l’annulation'; return; }
+      const { error: e3 } = await sb.from('reservations').update({ statut: b.dataset.st }).eq('id', r.id);
+      if (e3) { say($('dMsg'), /pas_de_double/.test(e3.message) ? 'Conflit : la chambre est déjà occupée sur ces dates.' : fr(e3), 'err'); return; }
+      if (current === 'reservations') loadResTable(); if (current === 'tableau') vTableau(); openReservation(r.id);
+    }));
+  }
+  loadTeam(r.id);
+  if (isDir()) {
+    const { data: staff } = await sb.from('personnel').select('user_id,nom,fonction,role').eq('actif', true).order('nom');
+    $('a-p').innerHTML = (staff || []).map(p => `<option value="${esc(p.user_id)}">${esc(p.nom)} · ${esc(p.fonction || ROLES[p.role])}</option>`).join('');
+    $('f-aff').addEventListener('submit', async e => { e.preventDefault();
+      const { error: e4 } = await sb.from('affectations').insert({ reservation_id: r.id, personnel_id: $('a-p').value, service: $('a-s').value, libelle: $('a-l').value.trim(), horaire: $('a-h').value.trim() || null });
+      if (e4) alert(fr(e4)); else { e.target.reset(); loadTeam(r.id); } });
+  }
+  $('dChat')?.addEventListener('click', () => { go('messages'); setTimeout(() => openConv(r.id), 400); });
+}
+async function loadTeam(rid) {
+  const { data, error } = await sb.from('affectations').select('id,service,libelle,horaire,personnel(nom,fonction,photo_url)').eq('reservation_id', rid).order('service');
+  const box = $('dTeam'); if (!box) return;
+  if (error) { box.innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const urls = await signPhotos(data.map(a => a.personnel?.photo_url));
+  box.innerHTML = data.length ? data.map(a => `<div class="staff" style="margin-bottom:10px">${ph(urls[a.personnel?.photo_url], a.personnel?.nom)}<div style="flex:1"><b style="color:var(--ink)">${esc(a.personnel?.nom)}</b><br><small style="color:var(--muted)">${esc(a.libelle)}${a.horaire ? ' · ' + esc(a.horaire) : ''}</small></div>${isDir() ? `<button class="btn ghost small" data-del="${esc(a.id)}">Retirer</button>` : ''}</div>`).join('') : '<div class="empty">Aucune personne affectée.</div>';
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { await sb.from('affectations').delete().eq('id', b.dataset.del); loadTeam(rid); }));
+}
+async function signPhotos(paths) {
+  const list = [...new Set(paths.filter(p => p && !/^https:/.test(p)))]; const out = {};
+  if (list.length) { const { data } = await sb.storage.from('personnel-photos').createSignedUrls(list, 3600); (data || []).forEach(d => { if (d.signedUrl) out[d.path] = d.signedUrl; }); }
+  paths.filter(p => /^https:/.test(p || '')).forEach(p => { out[p] = p; });
+  return out;
+}
+const ph = (url, nom) => url ? `<img class="ph" src="${esc(url)}" alt="Photo de ${esc(nom)}">` : `<div class="ph" aria-hidden="true">${esc(initials(nom))}</div>`;
+
+// --- planning des chambres -----------------------------------------------------------------------------
+let planFloor = 7;
+async function vPlanning() {
+  const floors = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+  const days = [...Array(14)].map((_, i) => addDays(new Date(), i));
+  const start = iso(days[0]), end = iso(addDays(days[13], 1));
+  const [{ data: rooms }, { data: res }] = await Promise.all([
+    sb.from('chambres').select('numero,categorie_code,etage,en_service,menage').eq('etage', planFloor).order('numero'),
+    sb.from('reservations').select('id,nom_client,chambre_numero,date_arrivee,date_depart,statut').in('statut', ['confirmee', 'arrivee']).not('chambre_numero', 'is', null).lt('date_arrivee', end).gt('date_depart', start)]);
+  if (current !== 'planning') return;
+  const catName = Object.fromEntries(cats.map(c => [c.code, c.nom]));
+  const MN = { propre: 'Propre', a_faire: 'À faire', en_cours: 'En cours', inspectee: 'Inspectée' }, NEXT = { propre: 'a_faire', a_faire: 'en_cours', en_cours: 'inspectee', inspectee: 'propre' };
+  $('view').innerHTML = head('Planning des chambres', `<select id="pFloor" style="width:auto">${floors.map(f => `<option value="${f}" ${f === planFloor ? 'selected' : ''}>Niveau ${f}</option>`).join('')}</select>`) +
+    `<p style="color:var(--muted);font-size:13px">Bleu : réservée · vert : client en séjour. Touchez l’état du ménage pour le faire avancer. 14 jours à partir d’aujourd’hui.</p>
+    <div class="panel scroll"><table class="grid"><tr><th></th>${days.map(d => `<th>${d.toLocaleDateString('fr-FR', { weekday: 'short' })}<br>${d.getDate()}</th>`).join('')}</tr>
+    ${(rooms || []).map(ro => `<tr><td class="room"><b style="color:var(--ink)">${esc(ro.numero)}</b> <small style="color:var(--muted)">${esc(catName[ro.categorie_code] || '')}</small>${ro.en_service ? '' : ' <span class="pill" style="color:var(--bad)">Hors service</span>'}<button class="mn mn-${esc(ro.menage)}" data-mn="${esc(ro.numero)}" data-next="${NEXT[ro.menage]}">${MN[ro.menage]}</button></td>
+      ${days.map(d => { const di = iso(d); const r = (res || []).find(x => x.chambre_numero === ro.numero && x.date_arrivee <= di && x.date_depart > di);
+        return r ? `<td class="occ ${r.statut === 'arrivee' ? 'in' : ''}" data-r="${esc(r.id)}" title="${esc(r.nom_client)}">${esc(initials(r.nom_client))}</td>` : '<td></td>'; }).join('')}</tr>`).join('')}</table></div>`;
+  $('pFloor').addEventListener('change', e => { planFloor = +e.target.value; vPlanning(); });
+  $('view').querySelectorAll('[data-r]').forEach(td => td.addEventListener('click', () => openReservation(td.dataset.r)));
+  $('view').querySelectorAll('[data-mn]').forEach(b => b.addEventListener('click', async () => { const { error } = await sb.from('chambres').update({ menage: b.dataset.next }).eq('numero', b.dataset.mn); if (error) alert(fr(error)); else vPlanning(); }));
+}
+
+// --- sécurité -------------------------------------------------------------------------------------------
+async function vSecurite() {
+  const { data, error } = await sb.from('alertes_securite').select('id,type,message,chambre,statut,created_at,traite_le,note_securite,reservations(nom_client,reference),affectations(libelle,horaire,personnel(nom))').order('created_at', { ascending: false }).limit(100);
+  if (current !== 'securite') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const order = { ouverte: 0, prise_en_charge: 1, resolue: 2, fausse_alerte: 3 };
+  data.sort((a, b) => order[a.statut] - order[b.statut] || b.created_at.localeCompare(a.created_at));
+  const STL = { ouverte: 'Ouverte', prise_en_charge: 'Prise en charge', resolue: 'Résolue', fausse_alerte: 'Fausse alerte' };
+  $('view').innerHTML = head('Sécurité') + `<p style="color:var(--muted);font-size:14px;margin-top:-6px">Les alertes envoyées par les clients arrivent ici en direct, avec un signal sonore. Chaque alerte doit être prise en charge par un agent.</p>` +
+    (data.length ? `<div style="display:grid;gap:12px">${data.map(a => `<article class="alert-item ${a.statut === 'prise_en_charge' ? 'taken' : ['resolue', 'fausse_alerte'].includes(a.statut) ? 'done' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${esc(ATYPE[a.type])}</h3><span class="pill" style="color:${a.statut === 'ouverte' ? 'var(--bad)' : a.statut === 'prise_en_charge' ? 'var(--warn)' : 'var(--muted)'}">${STL[a.statut]}</span></div>
+      <div style="font-size:14px"><b style="color:var(--ink)">Chambre ${esc(a.chambre || 'non attribuée')}</b> · ${esc(a.reservations?.nom_client || 'client')} · ${esc(a.reservations?.reference || '')} · ${fdt(a.created_at)}</div>
+      ${a.affectations ? `<div style="font-size:14px">Personne signalée : <b>${esc(a.affectations.personnel?.nom)}</b> (${esc(a.affectations.libelle)}${a.affectations.horaire ? ', ' + esc(a.affectations.horaire) : ''})</div>` : ''}
+      ${a.message ? `<div style="font-size:14px">« ${esc(a.message)} »</div>` : ''}${a.note_securite ? `<div style="font-size:13px;color:var(--muted)">Note : ${esc(a.note_securite)}</div>` : ''}
+      ${['ouverte', 'prise_en_charge'].includes(a.statut) ? `<div class="row" style="align-items:end"><div><label for="n-${esc(a.id)}">Note de l’agent (visible du client)</label><input id="n-${esc(a.id)}" maxlength="300" placeholder="Agent en route vers la chambre"></div>
+      <div class="acts">${a.statut === 'ouverte' ? `<button class="btn red" data-a="${esc(a.id)}" data-s="prise_en_charge">Prendre en charge</button>` : ''}<button class="btn green" data-a="${esc(a.id)}" data-s="resolue">Résolue</button><button class="btn ghost" data-a="${esc(a.id)}" data-s="fausse_alerte">Fausse alerte</button></div></div>` : ''}</article>`).join('')}</div>` : '<div class="empty">Aucune alerte.</div>');
+  $('view').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', async () => {
+    const note = $('n-' + b.dataset.a)?.value.trim();
+    const { error: e2 } = await sb.from('alertes_securite').update({ statut: b.dataset.s, traite_par: me.user_id, traite_le: new Date().toISOString(), ...(note ? { note_securite: note } : {}) }).eq('id', b.dataset.a);
+    if (e2) alert(fr(e2)); else { countAlerts(); vSecurite(); }
+  }));
+}
+
+// --- messages clients -------------------------------------------------------------------------------------
+let convOpen = null;
+async function vMessages() {
+  const { data, error } = await sb.from('messages').select('id,reservation_id,contenu,de_client,created_at,reservations(reference,nom_client,chambre_numero)').order('created_at', { ascending: false }).limit(400);
+  if (current !== 'messages') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const convs = []; const seen = new Set();
+  data.forEach(m => { if (!seen.has(m.reservation_id)) { seen.add(m.reservation_id); convs.push(m); } });
+  $('view').innerHTML = head('Messages clients') + `<div class="conv"><div class="panel list" style="padding:0;max-height:70vh;overflow-y:auto">${convs.length ? convs.map(c => `<button data-c="${esc(c.reservation_id)}" aria-current="${c.reservation_id === convOpen}"><b style="color:var(--ink)">${esc(c.reservations?.nom_client)}</b> · ch. ${esc(c.reservations?.chambre_numero || '—')}<br><small style="color:${c.de_client ? 'var(--gold)' : 'var(--muted)'}">${c.de_client ? 'Client : ' : 'Vous : '}${esc(c.contenu.slice(0, 60))}</small></button>`).join('') : '<div class="empty" style="margin:12px">Aucune conversation. Les messages des clients en séjour arrivent ici.</div>'}</div><div class="panel" id="convBox"><div class="empty">Choisissez une conversation.</div></div></div>`;
+  $('view').querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => openConv(b.dataset.c)));
+  if (convOpen) openConv(convOpen);
+  if (!msgChan) msgChan = sb.channel('msgs-console').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => { if (current === 'messages') { if (p.new.reservation_id === convOpen) appendMsg(p.new); else vMessages(); } const b = $('bdg-messages'); if (b && p.new.de_client) b.innerHTML = '<span class="badge g">•</span>'; }).subscribe();
+}
+let convList = [];
+function drawConv() { const box = $('chatC'); if (!box) return; box.innerHTML = convList.map(m => `<div class="bub ${m.de_client ? '' : 'staff'}">${esc(m.contenu)}<small>${m.de_client ? 'Client' : 'Équipe'} · ${fdt(m.created_at)}</small></div>`).join('') || '<p style="color:var(--muted)">Aucun message.</p>'; box.scrollTop = box.scrollHeight; }
+function appendMsg(m) { if (!convList.some(x => x.id === m.id)) { convList.push(m); drawConv(); } }
+async function openConv(rid) {
+  convOpen = rid; document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-current', String(b.dataset.c === rid)));
+  const box = $('convBox'); if (!box) return;
+  const [{ data: r }, { data: msgs }] = await Promise.all([sb.from('reservations').select('reference,nom_client,chambre_numero').eq('id', rid).single(), sb.from('messages').select('id,contenu,de_client,created_at').eq('reservation_id', rid).order('created_at')]);
+  convList = msgs || [];
+  box.innerHTML = `<h2>${esc(r?.nom_client)}</h2><p style="color:var(--muted);font-size:13px">${esc(r?.reference)} · chambre ${esc(r?.chambre_numero || '—')}</p><div class="chat" id="chatC"></div>
+    <form id="f-rep" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto;align-items:end"><div><label for="repIn">Réponse</label><textarea id="repIn" maxlength="2000" style="min-height:56px"></textarea></div><button class="btn" type="submit">Envoyer</button></form>`;
+  drawConv(); $('bdg-messages') && ($('bdg-messages').innerHTML = '');
+  $('f-rep').addEventListener('submit', async e => { e.preventDefault(); const t = $('repIn').value.trim(); if (!t) return;
+    const { data: m, error } = await sb.from('messages').insert({ reservation_id: rid, de_client: false, contenu: t.slice(0, 2000) }).select('id,contenu,de_client,created_at').single();
+    if (error) alert(fr(error)); else { $('repIn').value = ''; appendMsg(m); } });
+}
+
+// --- demandes officielles ---------------------------------------------------------------------------------
+async function vDemandes() {
+  const { data, error } = await sb.from('demandes_officielles').select('*').order('created_at', { ascending: false });
+  if (current !== 'demandes') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  $('view').innerHTML = head('Demandes officielles') + `<p style="color:var(--muted);font-size:14px;margin-top:-6px">Suites Ambassadeur, Présidentielle et Royale. Seule la direction décide. L’attribution dépend du statut de la personnalité, pas du budget.</p>` +
+    (data.length ? `<div class="panel scroll"><table><tr><th>Référence</th><th>Suite</th><th>Personnalité</th><th>Demandeur</th><th>Dates</th><th>Statut</th></tr>${data.map(d => `<tr class="click" data-d="${esc(d.id)}"><td>${esc(d.reference)}</td><td>${esc(SUITE[d.suite_code])}</td><td>${esc(d.personnalite_nom)}<br><small style="color:var(--muted)">${esc(d.personnalite_titre)}</small></td><td>${esc(d.demandeur_nom)}<br><small style="color:var(--muted)">${esc(d.demandeur_organisation)}</small></td><td>${fd(d.date_arrivee)} – ${fd(d.date_depart)}</td><td><span class="pill" style="color:${d.statut === 'acceptee' ? 'var(--ok)' : d.statut === 'refusee' ? 'var(--muted)' : 'var(--warn)'}">${esc(DST[d.statut])}</span></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune demande officielle.</div>');
+  $('view').querySelectorAll('[data-d]').forEach(tr => tr.addEventListener('click', () => openDemande(data.find(x => x.id === tr.dataset.d))));
+}
+async function openDemande(d) {
+  let file = '';
+  if (d.piece_jointe) { const { data: s } = await sb.storage.from('demandes-officielles').createSignedUrl(d.piece_jointe, 600); if (s?.signedUrl) file = `<a href="${esc(s.signedUrl)}" target="_blank" rel="noopener">Ouvrir la pièce jointe</a>`; }
+  openDrawer(`<div style="color:var(--muted);font-size:13px">${esc(d.reference)} · reçue le ${fdt(d.created_at)}</div><h2 style="margin:6px 0">${esc(SUITE[d.suite_code])} · ${esc(d.personnalite_nom)}</h2>
+    <dl class="kv" style="margin-top:12px"><dt>Titre officiel</dt><dd>${esc(d.personnalite_titre)}</dd><dt>Catégorie</dt><dd>${esc(d.categorie_personnalite)}</dd><dt>Pays représenté</dt><dd>${esc(d.personnalite_pays)}</dd>
+    <dt>Demandeur</dt><dd>${esc(d.demandeur_nom)}, ${esc(d.demandeur_fonction)}<br>${esc(d.demandeur_organisation)}, ${esc(d.demandeur_pays)}<br>${esc(d.demandeur_email)} · ${esc(d.demandeur_telephone)}<br>${d.qualite_demandeur === 'mandataire' ? 'Agit pour la personnalité' : 'Est la personnalité'}</dd>
+    <dt>Séjour</dt><dd>${fd(d.date_arrivee)} au ${fd(d.date_depart)}</dd><dt>Délégation</dt><dd>${esc(d.taille_delegation)} personne(s), ${esc(d.agents_securite)} agent(s) de sécurité</dd><dt>Motif</dt><dd>${esc(d.motif)} : ${esc(d.motif_detail)}</dd>
+    ${d.besoins_particuliers ? `<dt>Besoins</dt><dd>${esc(d.besoins_particuliers)}</dd>` : ''}${file ? `<dt>Pièce jointe</dt><dd>${file}</dd>` : ''}</dl>
+    <div class="sec"><h3>Lettre au Directeur général</h3><div style="white-space:pre-wrap;background:#0e1a2f;border-radius:8px;padding:14px;margin-top:8px;font-size:14px">${esc(d.lettre_dg)}</div></div>
+    <div class="sec"><h3>Décision de la direction</h3><form id="f-dec" style="margin-top:8px"><div><label for="dec-st">Statut</label><select id="dec-st">${Object.entries(DST).map(([k, l]) => `<option value="${k}" ${k === d.statut ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label for="dec-rep">Réponse au demandeur (affichée dans son espace)</label><textarea id="dec-rep" maxlength="3000">${esc(d.reponse || '')}</textarea></div><div class="acts"><button class="btn" type="submit">Enregistrer la décision</button>${d.statut === 'acceptee' ? '<button class="btn green" type="button" id="decRes">Créer la réservation</button>' : ''}</div><p class="msg" id="decMsg" hidden></p></form></div>`);
+  $('dec-st').addEventListener('change', () => { if (!$('dec-rep').value.trim()) $('dec-rep').value = { refusee: 'Après étude, votre demande ne correspond pas aux profils retenus pour cette suite. Nous vous remercions de votre confiance et restons à votre disposition pour une autre catégorie.', acceptee: 'Votre demande est acceptée. Notre service protocole vous contactera pour organiser l’arrivée.', info_requise: 'Merci de nous transmettre des informations complémentaires : ' }[$('dec-st').value] || ''; });
+  $('f-dec').addEventListener('submit', async e => { e.preventDefault();
+    const { error } = await sb.from('demandes_officielles').update({ statut: $('dec-st').value, reponse: $('dec-rep').value.trim() || null, decide_par: me.user_id, decide_le: new Date().toISOString() }).eq('id', d.id);
+    if (error) say($('decMsg'), fr(error), 'err'); else { say($('decMsg'), 'Décision enregistrée. Le demandeur la voit dans son espace.', 'ok'); vDemandes(); } });
+  $('decRes')?.addEventListener('click', () => resForm({ nom: d.personnalite_nom, email: d.demandeur_email, tel: d.demandeur_telephone, cat: d.suite_code, in: d.date_arrivee, out: d.date_depart, ad: Math.min(8, d.taille_delegation), canal: 'autre', client_id: d.client_id, note: 'Demande officielle ' + d.reference }));
+}
+
+// --- clients et fidélité ------------------------------------------------------------------------------------
+async function vClients() {
+  $('view').innerHTML = head('Clients et fidélité') + `<div class="filters"><input id="cQ" placeholder="Nom, prénom ou e-mail"></div><div id="cList"></div>`;
+  $('cQ').addEventListener('input', loadClients); loadClients();
+}
+async function loadClients() {
+  const { data: lv } = await sb.from('niveaux_fidelite').select('code,nom').order('rang');
+  let q = sb.from('profils').select('id,email,prenom,nom,telephone,pays,niveau_code,nuits_12_mois,sejours_total,created_at').order('created_at', { ascending: false }).limit(100);
+  const t = $('cQ').value.trim().replace(/[%,()]/g, ''); if (t) q = q.or(`email.ilike.%${t}%,nom.ilike.%${t}%,prenom.ilike.%${t}%`);
+  const { data, error } = await q;
+  if (error) { $('cList').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const ln = Object.fromEntries((lv || []).map(l => [l.code, l.nom]));
+  $('cList').innerHTML = data.length ? `<div class="panel scroll"><table><tr><th>Client</th><th>Contact</th><th>Niveau</th><th>Nuits 12 mois</th><th>Séjours</th>${isDir() ? '<th>Changer le niveau</th>' : ''}</tr>${data.map(p => `<tr><td>${esc([p.prenom, p.nom].filter(Boolean).join(' ') || '—')}</td><td>${esc(p.email)}<br><small style="color:var(--muted)">${esc(p.telephone || '')} ${esc(p.pays || '')}</small></td><td><b style="color:var(--gold)">${esc(ln[p.niveau_code])}</b></td><td>${esc(p.nuits_12_mois)}</td><td>${esc(p.sejours_total)}</td>
+    ${isDir() ? `<td><select data-lv="${esc(p.id)}" style="min-width:150px">${(lv || []).map(l => `<option value="${esc(l.code)}" ${l.code === p.niveau_code ? 'selected' : ''}>${esc(l.nom)}</option>`).join('')}</select></td>` : ''}</tr>`).join('')}</table></div>` : '<div class="empty">Aucun client.</div>';
+  $('cList').querySelectorAll('[data-lv]').forEach(s => s.addEventListener('change', async () => { const { error: e } = await sb.rpc('definir_niveau', { p_client: s.dataset.lv, p_niveau: s.value }); if (e) alert(fr(e)); }));
+}
+
+// --- activités --------------------------------------------------------------------------------------------------
+async function vActivites() {
+  const { data, error } = await sb.from('activites').select('*').order('debut', { ascending: false }).limit(100);
+  if (current !== 'activites') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  $('view').innerHTML = head('Activités', '<button class="btn" id="newAct">Nouvelle activité</button>') + (data.length ? `<div class="panel scroll"><table><tr><th>Activité</th><th>Lieu</th><th>Début</th><th>Catégorie</th><th>Publiée</th></tr>${data.map(a => `<tr class="click" data-a="${esc(a.id)}"><td>${esc(a.titre)}</td><td>${esc(a.lieu)}</td><td>${fdt(a.debut)}</td><td>${esc(a.categorie)}</td><td>${a.publie ? 'Oui' : 'Non'}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune activité.</div>');
+  $('newAct').addEventListener('click', () => actForm());
+  $('view').querySelectorAll('[data-a]').forEach(tr => tr.addEventListener('click', () => actForm(data.find(x => x.id === tr.dataset.a))));
+}
+function actForm(a = {}) {
+  const loc = s => { if (!s) return ''; const d = new Date(s); return `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  openDrawer(`<h2>${a.id ? 'Modifier l’activité' : 'Nouvelle activité'}</h2><form id="f-act" style="margin-top:12px"><div><label for="ac-t">Titre</label><input id="ac-t" required value="${esc(a.titre || '')}"></div><div><label for="ac-l">Lieu</label><input id="ac-l" required value="${esc(a.lieu || '')}"></div>
+    <div class="row"><div><label for="ac-d">Début</label><input id="ac-d" type="datetime-local" required value="${loc(a.debut)}"></div><div><label for="ac-f">Fin</label><input id="ac-f" type="datetime-local" value="${loc(a.fin)}"></div></div>
+    <div class="row"><div><label for="ac-c">Catégorie</label><select id="ac-c">${['musique', 'gastronomie', 'bien_etre', 'enfants', 'sport', 'evenement', 'accueil'].map(c => `<option ${c === a.categorie ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div><label for="ac-p">Publiée</label><select id="ac-p"><option value="1">Oui</option><option value="0" ${a.publie === false ? 'selected' : ''}>Non</option></select></div></div>
+    <div><label for="ac-x">Description</label><textarea id="ac-x">${esc(a.description || '')}</textarea></div><div class="acts"><button class="btn" type="submit">Enregistrer</button>${a.id ? '<button class="btn ghost" type="button" id="acDel">Supprimer</button>' : ''}</div><p class="msg" id="acMsg" hidden></p></form>`);
+  $('f-act').addEventListener('submit', async e => { e.preventDefault();
+    const row = { titre: $('ac-t').value.trim(), lieu: $('ac-l').value.trim(), debut: new Date($('ac-d').value).toISOString(), fin: $('ac-f').value ? new Date($('ac-f').value).toISOString() : null, categorie: $('ac-c').value, publie: $('ac-p').value === '1', description: $('ac-x').value.trim() || null };
+    const { error } = a.id ? await sb.from('activites').update(row).eq('id', a.id) : await sb.from('activites').insert(row);
+    if (error) say($('acMsg'), fr(error), 'err'); else { closeDrawer(); vActivites(); } });
+  $('acDel')?.addEventListener('click', async e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Confirmer la suppression'; return; } await sb.from('activites').delete().eq('id', a.id); closeDrawer(); vActivites(); });
+}
+
+// --- personnel et droits ----------------------------------------------------------------------------------------
+async function vPersonnel() {
+  const { data, error } = await sb.from('personnel').select('*').order('nom');
+  if (current !== 'personnel') return;
+  if (error) { $('view').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
+  const urls = await signPhotos(data.map(p => p.photo_url));
+  $('view').innerHTML = head('Personnel et droits') + `<div class="cols"><div class="panel"><h2>Ajouter un membre</h2><p style="color:var(--muted);font-size:13px;margin:6px 0 12px">La personne crée d’abord son compte dans l’espace client avec son e-mail professionnel. Vous lui attribuez ici son rôle, donc ses droits.</p>
+    <form id="f-pers"><div><label for="pe-m">E-mail du compte</label><input id="pe-m" type="email" required></div><div class="row"><div><label for="pe-n">Nom affiché</label><input id="pe-n" required></div><div><label for="pe-r">Rôle</label><select id="pe-r">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div></div>
+    <div><label for="pe-f">Fonction vue par les clients</label><input id="pe-f" placeholder="Majordome, Conseillère clientèle, Directeur de l’hébergement…"></div><button class="btn" type="submit">Ajouter au personnel</button><p class="msg" id="peMsg" hidden></p></form></div>
+    <div class="panel"><h2>Rôles et droits</h2><dl class="kv" style="margin-top:10px;grid-template-columns:120px minmax(0,1fr)"><dt>Administrateur</dt><dd>Tout, dont le personnel et les droits</dd><dt>Direction</dt><dd>Tout sauf le personnel ; seule avec l’administrateur à attribuer l’équipe d’un client et à décider des demandes officielles</dd><dt>Réception</dt><dd>Réservations, chambres, planning, alertes, messages</dd><dt>Sécurité</dt><dd>Alertes en direct</dd><dt>Gouvernante</dt><dd>Planning et état du ménage</dd><dt>Autres</dt><dd>Messages des clients qui leur sont affectés ; activités pour événements et restauration</dd></dl></div></div>
+    <div class="panel scroll" style="margin-top:16px"><table><tr><th>Membre</th><th>Rôle</th><th>Fonction</th><th>Visible des clients</th><th>Actif</th><th>Photo</th></tr>${data.map(p => `<tr><td><div class="staff">${ph(urls[p.photo_url], p.nom)}<b style="color:var(--ink)">${esc(p.nom)}</b></div></td>
+      <td><select data-f="role" data-u="${esc(p.user_id)}" ${p.user_id === me.user_id ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${k === p.role ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td><input data-f="fonction" data-u="${esc(p.user_id)}" value="${esc(p.fonction || '')}"></td>
+      <td><select data-f="visible_clients" data-u="${esc(p.user_id)}"><option value="false">Non</option><option value="true" ${p.visible_clients ? 'selected' : ''}>Oui</option></select></td>
+      <td><select data-f="actif" data-u="${esc(p.user_id)}" ${p.user_id === me.user_id ? 'disabled' : ''}><option value="true">Oui</option><option value="false" ${p.actif ? '' : 'selected'}>Non</option></select></td>
+      <td><label class="btn ghost small" style="margin:0">Choisir<input type="file" accept="image/jpeg,image/png,image/webp" data-photo="${esc(p.user_id)}" hidden></label></td></tr>`).join('')}</table></div>
+    <p style="color:var(--muted);font-size:13px;margin-top:10px">Photos : avec l’accord écrit de chaque employé. Elles ne sont montrées qu’aux clients en séjour confirmé, pour qu’ils vérifient l’identité de la personne qui se présente.</p>`;
+  $('f-pers').addEventListener('submit', async e => { e.preventDefault();
+    const { error: e2 } = await sb.rpc('promouvoir_personnel', { p_email: $('pe-m').value.trim(), p_nom: $('pe-n').value.trim(), p_role: $('pe-r').value, p_fonction: $('pe-f').value.trim() || null });
+    if (e2) say($('peMsg'), fr(e2), 'err'); else vPersonnel(); });
+  $('view').querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', async () => {
+    let v = el.value; if (el.dataset.f === 'visible_clients' || el.dataset.f === 'actif') v = v === 'true';
+    const { error: e3 } = await sb.from('personnel').update({ [el.dataset.f]: v || (el.dataset.f === 'fonction' ? null : v) }).eq('user_id', el.dataset.u); if (e3) alert(fr(e3)); }));
+  $('view').querySelectorAll('[data-photo]').forEach(inp => inp.addEventListener('change', async () => {
+    const f = inp.files[0]; if (!f) return; if (f.size > 3145728) { alert('Photo trop lourde : 3 Mo au plus.'); return; }
+    const path = `${inp.dataset.photo}-${Date.now()}.${(f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`;
+    const { error: up } = await sb.storage.from('personnel-photos').upload(path, f, { contentType: f.type });
+    if (up) { alert(fr(up)); return; }
+    await sb.from('personnel').update({ photo_url: path }).eq('user_id', inp.dataset.photo); vPersonnel(); }));
+}
+
+// --- tarifs et chambres ---------------------------------------------------------------------------------------------
+async function vTarifs() {
+  const { data: c } = await sb.from('categories_chambre').select('*').order('ordre'); cats = c || [];
+  const { data: rooms } = await sb.from('chambres').select('numero,categorie_code,en_service').order('numero');
+  if (current !== 'tarifs') return;
+  $('view').innerHTML = head('Tarifs et chambres') + `<div class="panel scroll"><table><tr><th>Catégorie</th><th>Surface</th><th>Chambres</th><th>Tarif par nuit (USD)</th><th>Réservation</th></tr>${cats.map(k => `<tr><td><b style="color:var(--ink)">${esc(k.nom)}</b></td><td>${esc(k.surface_m2)} m²</td><td>${(rooms || []).filter(r => r.categorie_code === k.code).length}</td><td><input type="number" min="0" step="1" data-tarif="${esc(k.code)}" value="${k.tarif_nuit_usd ?? ''}" placeholder="Sur demande" style="max-width:160px"></td><td>${k.sur_demande ? '<span class="pill" style="color:var(--gold)">Demande officielle</span>' : 'En ligne'}</td></tr>`).join('')}</table></div>
+    <p style="color:var(--muted);font-size:13px;margin-top:8px">Un tarif vide s’affiche « communiqué à la confirmation » dans l’espace client. Modification enregistrée dès que vous quittez le champ.</p>
+    <div class="panel" style="margin-top:16px"><h2>Chambres hors service</h2><p style="color:var(--muted);font-size:13px">Une chambre hors service n’est plus proposée ni comptée dans les disponibilités.</p><div class="filters" style="margin-top:8px"><select id="hsRoom">${(rooms || []).map(r => `<option value="${esc(r.numero)}">${esc(r.numero)} · ${r.en_service ? 'en service' : 'HORS SERVICE'}</option>`).join('')}</select><button class="btn ghost" id="hsToggle">Basculer en service / hors service</button></div></div>`;
+  $('view').querySelectorAll('[data-tarif]').forEach(i => i.addEventListener('change', async () => { const { error } = await sb.from('categories_chambre').update({ tarif_nuit_usd: i.value === '' ? null : +i.value }).eq('code', i.dataset.tarif); if (error) alert(fr(error)); }));
+  $('hsToggle').addEventListener('click', async () => { const n = $('hsRoom').value; const r = rooms.find(x => x.numero === n); const { error } = await sb.from('chambres').update({ en_service: !r.en_service }).eq('numero', n); if (error) alert(fr(error)); else vTarifs(); });
+}
+}
+</script>
+</body>
+</html>

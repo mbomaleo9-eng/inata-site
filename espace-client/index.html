@@ -325,6 +325,12 @@ const frTime = t => new Date(t).toLocaleString('fr-FR', { weekday: 'long', day: 
 const nights = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 86400000);
 const usd = n => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
 const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+async function signPhotos(paths) {
+  const list = [...new Set(paths.filter(p => p && !/^https:/.test(p)))]; const out = {};
+  if (list.length) { const { data } = await sb.storage.from('personnel-photos').createSignedUrls(list, 3600); (data || []).forEach(d => { if (d.signedUrl) out[d.path] = d.signedUrl; }); }
+  paths.filter(p => /^https:/.test(p || '')).forEach(p => { out[p] = p; });
+  return out;
+}
 const photo = (url, nom) => /^https:\/\//.test(url || '') ? `<img class="ph" src="${esc(url)}" alt="Photo de ${esc(nom)}">` : `<div class="ph" aria-hidden="true">${esc(initials(nom))}</div>`;
 const STATUS = { demande: ['En attente de confirmation', 'p-warn'], confirmee: ['Confirmée', 'p-ok'], arrivee: ['En séjour', 'p-ok'],
   partie: ['Séjour terminé', 'p-mut'], annulee: ['Annulée', 'p-bad'], non_presentee: ['Non présentée', 'p-bad'] };
@@ -580,7 +586,8 @@ async function openSejour(id) {
   if (tErr) tl.innerHTML = `<p class="msg err">${esc(fr(tErr))}</p>`;
   else if (!team.length) tl.innerHTML = '<div class="empty">La direction n’a pas encore désigné votre équipe. Elle apparaîtra ici avec le nom, la photo et l’horaire de chaque personne.</div>';
   else {
-    tl.innerHTML = team.map(t => `<article class="person">${photo(t.photo_url, t.nom)}<div><div class="svc">${esc(t.libelle || SERVICE[t.service] || t.service)}${t.horaire ? ' · ' + esc(t.horaire) : ''}</div><div class="nm2">${esc(t.nom)}</div><div class="meta">${esc(t.fonction || SERVICE[t.service] || '')}</div>
+    const urls = await signPhotos(team.map(t => t.photo_url));
+    tl.innerHTML = team.map(t => `<article class="person">${photo(urls[t.photo_url], t.nom)}<div><div class="svc">${esc(t.libelle || SERVICE[t.service] || t.service)}${t.horaire ? ' · ' + esc(t.horaire) : ''}</div><div class="nm2">${esc(t.nom)}</div><div class="meta">${esc(t.fonction || SERVICE[t.service] || '')}</div>
       <button class="btn ghost small" data-report="${esc(t.affectation_id)}" style="margin-top:8px">Ce n’est pas cette personne</button></div></article>`).join('');
     $('sos-aff').innerHTML += team.map(t => `<option value="${esc(t.affectation_id)}">${esc((t.libelle || SERVICE[t.service]) + ' : ' + t.nom)}</option>`).join('');
   }
@@ -731,7 +738,8 @@ async function loadEquipe() {
   $('teamList').innerHTML = '<div class="empty">Chargement…</div>';
   const { data, error } = await sb.rpc('equipe_hotel');
   if (error) { $('teamList').innerHTML = `<p class="msg err">${esc(fr(error))}</p>`; return; }
-  $('teamList').innerHTML = data.length ? data.map(p => `<article class="person">${photo(p.photo_url, p.nom)}<div><div class="nm2">${esc(p.nom)}</div><div class="meta">${esc(p.fonction || '')}</div></div></article>`).join('')
+  const urls = await signPhotos(data.map(p => p.photo_url));
+  $('teamList').innerHTML = data.length ? data.map(p => `<article class="person">${photo(urls[p.photo_url], p.nom)}<div><div class="nm2">${esc(p.nom)}</div><div class="meta">${esc(p.fonction || '')}</div></div></article>`).join('')
     : '<div class="empty">L’équipe s’affiche ici pendant un séjour confirmé, avec le nom, la fonction et la photo de chaque personne.</div>';
 }
 
