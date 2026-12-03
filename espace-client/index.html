@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client Inata</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  le comptoir de la conciergerie : calme, net, chaque action dit ce qu'elle fait.
+   IDEA   la carte de membre Inata : le niveau du client est l'objet central, la réservation se fait autour.
+   PICTURE la carte de fidélité aux couleurs du niveau (cuivre, or, diamant), avec la jauge vers le niveau suivant.
+   COLOUR et TYPE charte Inata : bleu marine, or champagne, ivoire ; Syne pour les titres, Manrope pour le texte.
+   LAYOUT une colonne de 1040 px, onglets en haut, formulaires en une colonne, empilé sous 600 px. */
+:root{color-scheme:light dark;
+  --navy:#14233c;--night:#0c1729;--gold:#b08d57;--goldl:#d4b27a;--ivory:#f5f0e6;
+  --bg:light-dark(#f5f0e6,#0c1729);--panel:light-dark(#ffffff,#14233c);--ink:light-dark(#14233c,#efe9de);
+  --text:light-dark(#2b3342,#cdd3dd);--muted:light-dark(#646b78,#9aa3b2);--line:light-dark(#ddd6c8,#26344e);
+  --acc:light-dark(#8f6f3e,#d4b27a);--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#8a5a12,#e0b25c);--bad:light-dark(#8a3b2e,#e58f7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,"Segoe UI",sans-serif;color:var(--ink);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:18px}
+p{margin:0 0 12px}
+a{color:var(--acc)}
+header{background:var(--night);color:var(--ivory)}
+header .in{max-width:1040px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{font-family:Syne,sans-serif;font-weight:700;font-size:24px;color:var(--ivory);text-decoration:none}
+.mark small{font:600 13px Manrope,sans-serif;color:#c9ccd2;margin-left:8px}
+header .who{margin-left:auto;font-size:14px;color:#c9ccd2;display:flex;gap:12px;align-items:center}
+.demo{background:#2a2111;color:#f0d9a8;font-size:14px;text-align:center;padding:8px 16px}
+main{max-width:1040px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 24px}
+nav.tabs button{flex:none;font:600 15px Manrope,sans-serif;color:var(--muted);background:none;border:0;padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;min-height:44px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+form{display:grid;gap:14px}
+label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+input,select,textarea{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:6px;border:0;font:700 15px Manrope,sans-serif;cursor:pointer;background:var(--navy);color:var(--ivory)}
+:root:not([data-theme=light]) .btn{background:light-dark(var(--navy),var(--goldl));color:light-dark(var(--ivory),var(--night))}
+.btn.gold{background:var(--goldl);color:var(--night)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:none;color:var(--bad);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.msg{border-left:3px solid var(--gold);background:var(--panel);padding:10px 14px;font-size:15px;color:var(--ink);border-radius:0 6px 6px 0}
+.msg.err{border-color:var(--bad)}.msg.ok{border-color:var(--ok)}
+.sub{display:flex;gap:16px;margin-bottom:16px}
+.sub button{background:none;border:0;font:600 15px Manrope,sans-serif;color:var(--muted);padding:6px 0;cursor:pointer;border-bottom:2px solid transparent}
+.sub button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.card{border-radius:12px;padding:24px;color:#fff;position:relative;overflow:hidden;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.card .lv{font:700 30px Syne,sans-serif}.card .nm{font-size:15px;opacity:.85}
+.card .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:10px}.card .bar i{display:block;height:100%;background:#fff}
+.card .k{position:absolute;right:-30px;top:-30px;width:180px;height:180px;opacity:.18}
+.t-membre{background:linear-gradient(135deg,#1d3152,#0c1729)}
+.t-cuivre{background:linear-gradient(135deg,#a8613a,#5b3220)}
+.t-or{background:linear-gradient(135deg,#c9a45c,#7a5a24)}
+.t-diamant{background:linear-gradient(135deg,#7d93ad,#2c3e57)}
+.t-royal{background:linear-gradient(135deg,#3a1d4a,#14233c)}
+ul.adv{margin:0;padding-left:18px}ul.adv li{margin-bottom:6px}
+.cats{display:grid;gap:12px;margin-top:20px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.cat h3{margin-bottom:2px}.cat .meta{font-size:14px;color:var(--muted)}
+.cat .right{text-align:right;display:grid;gap:6px;justify-items:end}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.p-ok{color:var(--ok)}.p-warn{color:var(--warn)}.p-bad{color:var(--bad)}.p-mut{color:var(--muted)}
+.res{display:grid;gap:12px}
+.ritem{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.ritem .ref{font:700 15px Manrope,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.ritem .d{font-size:14px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:32px 16px;border:1px dashed var(--line);border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.cat,.ritem{grid-template-columns:minmax(0,1fr)}.cat .right{justify-items:start;text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="mark" href="../">Inata<small>Espace client</small></a>
+  <button class="btn gold" id="loginBtn" style="margin-left:auto;min-height:38px" hidden>Se connecter</button>
+  <div class="who" id="who" hidden><span id="whoName"></span><button class="btn ghost" id="logout" style="min-height:38px;color:#efe9de;box-shadow:inset 0 0 0 1.5px #3a4860">Se déconnecter</button></div>
+</div></header>
+<div class="demo">Version de démonstration. L'hôtel ouvre fin 2028 : chaque réservation est une demande, confirmée ensuite par la réception.</div>
+
+<main>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="accueil" id="t-accueil">Mon compte</button>
+    <button role="tab" data-v="reserver" id="t-reserver">Réserver</button>
+    <button role="tab" data-v="reservations" id="t-reservations">Mes réservations</button>
+    <button role="tab" data-v="profil" id="t-profil">Profil</button>
+  </nav>
+
+  <!-- Connexion / inscription -->
+  <section id="v-auth" hidden>
+    <div class="grid2">
+      <div>
+        <h1>Bienvenue chez Inata</h1>
+        <p style="margin-top:12px">Créez votre compte pour réserver, suivre vos séjours et voir votre niveau de fidélité. Plus vous séjournez, plus vos avantages grandissent.</p>
+        <div id="levelsIntro" style="margin-top:18px"></div>
+      </div>
+      <div class="panel">
+        <div class="sub" role="tablist">
+          <button role="tab" data-a="login" aria-selected="true" id="a-login">Se connecter</button>
+          <button role="tab" data-a="signup" aria-selected="false" id="a-signup">Créer un compte</button>
+        </div>
+        <form id="f-login">
+          <div><label for="l-mail">Adresse e-mail</label><input id="l-mail" type="email" autocomplete="email" required></div>
+          <div><label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Se connecter</button><button class="btn ghost" type="button" id="forgot">Mot de passe oublié</button></div>
+        </form>
+        <form id="f-signup" hidden>
+          <div class="row">
+            <div><label for="s-prenom">Prénom</label><input id="s-prenom" autocomplete="given-name" required></div>
+            <div><label for="s-nom">Nom</label><input id="s-nom" autocomplete="family-name" required></div>
+          </div>
+          <div><label for="s-tel">Téléphone (facultatif)</label><input id="s-tel" type="tel" autocomplete="tel"></div>
+          <div><label for="s-mail">Adresse e-mail</label><input id="s-mail" type="email" autocomplete="email" required></div>
+          <div><label for="s-pass">Mot de passe (8 caractères au moins)</label><input id="s-pass" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div><button class="btn gold" type="submit">Créer mon compte</button></div>
+        </form>
+        <form id="f-reset" hidden>
+          <p>Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+          <div><label for="r-mail">Adresse e-mail</label><input id="r-mail" type="email" autocomplete="email" required></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" type="submit">Envoyer le lien</button><button class="btn ghost" type="button" id="backLogin">Retour</button></div>
+        </form>
+        <form id="f-newpass" hidden>
+          <p>Choisissez votre nouveau mot de passe.</p>
+          <div><label for="n-pass">Nouveau mot de passe</label><input id="n-pass" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div><button class="btn" type="submit">Enregistrer</button></div>
+        </form>
+        <p class="msg" id="authMsg" role="status" hidden style="margin-top:14px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mon compte -->
+  <section id="v-accueil" hidden>
+    <h1 id="hello">Bonjour</h1>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card" id="card"></div>
+      <div class="panel"><h3 style="margin-bottom:10px">Vos avantages</h3><ul class="adv" id="adv"></ul></div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h3 style="margin-bottom:8px">Les niveaux Inata</h3>
+      <p style="color:var(--muted);font-size:15px">Votre niveau se calcule sur les nuits passées à l'hôtel au cours des douze derniers mois. Il est mis à jour à chaque départ.</p>
+      <div id="levelsTable"></div>
+    </div>
+  </section>
+
+  <!-- Réserver -->
+  <section id="v-reserver" hidden>
+    <h1>Réserver</h1>
+    <form id="f-search" class="panel" style="margin-top:20px">
+      <div class="row">
+        <div><label for="q-in">Arrivée</label><input id="q-in" type="date" required></div>
+        <div><label for="q-out">Départ</label><input id="q-out" type="date" required></div>
+        <div><label for="q-ad">Adultes</label><select id="q-ad"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label for="q-ch">Enfants</label><select id="q-ch"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      </div>
+      <div><label for="q-note">Demandes particulières (facultatif)</label><textarea id="q-note" maxlength="1000" placeholder="Heure d'arrivée, lit bébé, transfert depuis l'aéroport…"></textarea></div>
+      <div><button class="btn" type="submit">Voir les disponibilités</button></div>
+    </form>
+    <p class="msg" id="searchMsg" role="status" hidden style="margin-top:16px"></p>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- Mes réservations -->
+  <section id="v-reservations" hidden>
+    <h1>Mes réservations</h1>
+    <p class="msg" id="resMsg" role="status" hidden style="margin-top:16px"></p>
+    <div class="res" id="resList" style="margin-top:20px"></div>
+  </section>
+
+  <!-- Profil -->
+  <section id="v-profil" hidden>
+    <h1>Profil</h1>
+    <form id="f-profil" class="panel" style="margin-top:20px;max-width:640px">
+      <div class="row">
+        <div><label for="p-prenom">Prénom</label><input id="p-prenom" autocomplete="given-name"></div>
+        <div><label for="p-nom">Nom</label><input id="p-nom" autocomplete="family-name"></div>
+      </div>
+      <div class="row">
+        <div><label for="p-tel">Téléphone</label><input id="p-tel" type="tel" autocomplete="tel"></div>
+        <div><label for="p-pays">Pays</label><input id="p-pays" autocomplete="country-name"></div>
+      </div>
+      <div><label for="p-langue">Langue de contact</label><select id="p-langue"><option value="fr">Français</option><option value="en">English</option><option value="ln">Lingala</option></select></div>
+      <div><label for="p-mail">Adresse e-mail</label><input id="p-mail" disabled></div>
+      <div><button class="btn" type="submit">Enregistrer</button></div>
+      <p class="msg" id="profilMsg" role="status" hidden></p>
+    </form>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL = 'https://tzqndfiqftfxfhcjzjmv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VHL9uGW6U_XuyIhEyNFrqg_w1vpbxa9'; // clé publique, prévue pour le navigateur
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const say = (el, text, kind) => { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const frDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const nights = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 86400000);
+const usd = n => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
+const STATUS = { demande: ['En attente de confirmation', 'p-warn'], confirmee: ['Confirmée', 'p-ok'], arrivee: ['En séjour', 'p-ok'],
+  partie: ['Séjour terminé', 'p-mut'], annulee: ['Annulée', 'p-bad'], non_presentee: ['Non présentée', 'p-bad'] };
+const ERR = [[/Invalid login credentials/i, 'Adresse e-mail ou mot de passe incorrect.'], [/Email not confirmed/i, 'Confirmez d’abord votre adresse e-mail grâce au lien reçu par message.'],
+  [/already registered/i, 'Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié ».'], [/Password should be/i, 'Mot de passe trop court ou trop simple.'],
+  [/rate limit|too many/i, 'Trop de tentatives. Patientez quelques minutes avant de réessayer.'], [/Failed to fetch|NetworkError/i, 'Connexion impossible. Vérifiez votre accès à internet.']];
+const fr = e => { const m = (e && (e.message || e.error_description)) || String(e); for (const [r, t] of ERR) if (r.test(m)) return t; return m; };
+
+if (!window.supabase) { document.querySelector('main').innerHTML = '<p class="msg err">Le service de comptes ne s’est pas chargé. Vérifiez votre connexion puis rechargez la page.</p>'; }
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let session = null, profil = null, levels = [], recovering = false;
+
+// --- navigation ---------------------------------------------------------------
+const VIEWS = ['accueil', 'reserver', 'reservations', 'profil'];
+function show(v) {
+  const logged = !!session;
+  if (!logged && v !== 'reserver') v = 'auth';
+  document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== 'v-' + v; });
+  $('tabs').hidden = !logged && v === 'auth';
+  document.querySelectorAll('#tabs button').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.v === v));
+    b.hidden = !logged && b.dataset.v !== 'reserver';
+  });
+  if (v === 'accueil') renderAccueil();
+  if (v === 'reservations') loadReservations();
+  if (v === 'profil') fillProfil();
+  if (VIEWS.includes(v) && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+const fromHash = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'accueil'; };
+window.addEventListener('hashchange', () => { if (!location.hash.includes('access_token')) show(fromHash()); });
+
+// --- niveaux --------------------------------------------------------------------
+const KUBA = '<svg class="k" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><path d="M50 4 96 50 50 96 4 50Z"/><path d="M50 22 78 50 50 78 22 50Z"/><path d="M50 38 62 50 50 62 38 50Z"/></g></svg>';
+async function loadLevels() {
+  const { data } = await sb.from('niveaux_fidelite').select('code,nom,rang,nuits_min,avantages').order('rang');
+  levels = data || [];
+  const rows = levels.map(l => `<tr><td><b>${esc(l.nom)}</b></td><td style="white-space:nowrap">${l.nuits_min === null ? 'Sur invitation' : l.nuits_min === 0 ? 'Dès l’inscription' : esc(l.nuits_min) + ' nuits'}</td><td>${(l.avantages || []).map(esc).join(' · ')}</td></tr>`).join('');
+  const table = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tbody>${rows}</tbody></table></div>`;
+  $('levelsIntro').innerHTML = table; $('levelsTable').innerHTML = table;
+  document.querySelectorAll('#levelsIntro td,#levelsTable td').forEach(td => { td.style.cssText = 'border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top'; });
+}
+function renderAccueil() {
+  if (!profil) return;
+  const lv = levels.find(l => l.code === profil.niveau_code) || { nom: 'Membre', rang: 1, avantages: [] };
+  const next = levels.filter(l => l.nuits_min !== null && l.rang > lv.rang).sort((a, b) => a.rang - b.rang)[0];
+  const n = profil.nuits_12_mois || 0;
+  $('hello').textContent = 'Bonjour ' + (profil.prenom || '').trim() + (profil.prenom ? '' : 'et bienvenue');
+  const pct = next ? Math.min(100, Math.round(n / next.nuits_min * 100)) : 100;
+  const nextTxt = next ? `Encore ${Math.max(0, next.nuits_min - n)} nuit${next.nuits_min - n > 1 ? 's' : ''} pour le niveau ${esc(next.nom)}` : (profil.niveau_code === 'royal' ? 'Membre du Cercle Royal' : 'Niveau le plus élevé atteint');
+  $('card').className = 'card t-' + esc(profil.niveau_code);
+  $('card').innerHTML = `${KUBA}<div><div class="nm">Niveau</div><div class="lv">${esc(lv.nom)}</div></div>
+    <div><div class="nm">${esc(n)} nuit${n > 1 ? 's' : ''} sur 12 mois · ${esc(profil.sejours_total || 0)} séjour${profil.sejours_total > 1 ? 's' : ''}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="nm" style="margin-top:8px">${nextTxt}</div></div>`;
+  $('adv').innerHTML = (lv.avantages || []).map(a => `<li>${esc(a)}</li>`).join('') || '<li>Avantages présentés à l’ouverture.</li>';
+}
+
+// --- session ----------------------------------------------------------------------
+async function loadProfil() {
+  if (!session) { profil = null; return; }
+  const { data, error } = await sb.from('profils').select('*').eq('id', session.user.id).maybeSingle();
+  profil = data || { id: session.user.id, email: session.user.email, niveau_code: 'membre', nuits_12_mois: 0, sejours_total: 0 };
+  if (error) console.warn(error);
+  $('whoName').textContent = [profil.prenom, profil.nom].filter(Boolean).join(' ') || session.user.email;
+}
+async function onSession(s) {
+  if (recovering) return;
+  session = s; $('who').hidden = !s; $('loginBtn').hidden = !!s;
+  await loadProfil();
+  show(s ? fromHash() : (location.hash === '#reserver' ? 'reserver' : 'auth'));
+}
+sb.auth.onAuthStateChange((event, s) => {
+  if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; authMode('newpass'); show('auth'); document.querySelectorAll('main > section').forEach(x => { x.hidden = x.id !== 'v-auth'; }); return; }
+  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') setTimeout(() => onSession(s), 0);
+});
+$('loginBtn').addEventListener('click', () => { show('auth'); authMode('login'); });
+$('logout').addEventListener('click', async () => { await sb.auth.signOut(); history.replaceState(null, '', '#'); });
+
+// --- connexion et inscription ------------------------------------------------------------
+function authMode(m) {
+  ['login', 'signup', 'reset', 'newpass'].forEach(k => { $('f-' + k).hidden = k !== m; });
+  $('a-login').setAttribute('aria-selected', String(m === 'login')); $('a-signup').setAttribute('aria-selected', String(m === 'signup'));
+  say($('authMsg'), '');
+}
+document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => authMode(b.dataset.a)));
+$('forgot').addEventListener('click', () => { authMode('reset'); $('r-mail').value = $('l-mail').value; });
+$('backLogin').addEventListener('click', () => authMode('login'));
+const back = location.origin + location.pathname;
+const busy = (form, on) => form.querySelectorAll('button').forEach(b => { b.disabled = on; });
+
+$('f-login').addEventListener('submit', async e => {
+  e.preventDefault(); busy(e.target, true);
+  const { error } = await sb.auth.signInWithPassword({ email: $('l-mail').value.trim(), password: $('l-pass').value });
+  busy(e.target, false);
+  if (error) say($('authMsg'), fr(error), 'err');
+});
+$('f-signup').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('s-pass').value.length < 8) { say($('authMsg'), 'Choisissez un mot de passe de 8 caractères au moins.', 'err'); return; }
+  busy(e.target, true);
+  const { data, error } = await sb.auth.signUp({ email: $('s-mail').value.trim(), password: $('s-pass').value,
+    options: { emailRedirectTo: back, data: { prenom: $('s-prenom').value.trim(), nom: $('s-nom').value.trim(), telephone: $('s-tel').value.trim() } } });
+  busy(e.target, false);
+  if (error) { say($('authMsg'), fr(error), 'err'); return; }
+  if (data.session) return;
+  e.target.reset();
+  say($('authMsg'), 'Compte créé. Ouvrez le message que nous venons d’envoyer et cliquez sur le lien pour confirmer votre adresse, puis connectez-vous.', 'ok');
+});
+$('f-reset').addEventListener('submit', async e => {
+  e.preventDefault(); busy(e.target, true);
+  const { error } = await sb.auth.resetPasswordForEmail($('r-mail').value.trim(), { redirectTo: back });
+  busy(e.target, false);
+  say($('authMsg'), error ? fr(error) : 'Si un compte existe pour cette adresse, un lien vient d’être envoyé.', error ? 'err' : 'ok');
+});
+$('f-newpass').addEventListener('submit', async e => {
+  e.preventDefault(); busy(e.target, true);
+  const { error } = await sb.auth.updateUser({ password: $('n-pass').value });
+  busy(e.target, false);
+  if (error) { say($('authMsg'), fr(error), 'err'); return; }
+  say($('authMsg'), 'Mot de passe enregistré.', 'ok'); recovering = false; onSession(session);
+});
+
+// --- réserver -------------------------------------------------------------------------
+const today = new Date();
+$('q-in').min = isoLocal(today); $('q-out').min = isoLocal(addDays(today, 1));
+$('q-in').value = isoLocal(addDays(today, 14)); $('q-out').value = isoLocal(addDays(today, 17));
+$('q-in').addEventListener('change', () => { const a = $('q-in').value; if (a) { $('q-out').min = isoLocal(addDays(new Date(a + 'T00:00'), 1)); if ($('q-out').value <= a) $('q-out').value = isoLocal(addDays(new Date(a + 'T00:00'), 1)); } });
+let lastSearch = null;
+$('f-search').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('q-in').value, d = $('q-out').value, n = a && d ? nights(a, d) : 0;
+  if (!a || !d || n < 1) { say($('searchMsg'), 'Choisissez une date de départ après la date d’arrivée.', 'err'); return; }
+  if (n > 30) { say($('searchMsg'), 'Les réservations en ligne vont jusqu’à 30 nuits. Pour un séjour plus long, contactez la réception.', 'err'); return; }
+  busy(e.target, true); say($('searchMsg'), 'Recherche des disponibilités…');
+  const { data, error } = await sb.rpc('disponibilites', { p_arrivee: a, p_depart: d });
+  busy(e.target, false);
+  if (error) { say($('searchMsg'), fr(error), 'err'); return; }
+  lastSearch = { a, d, n, ad: +$('q-ad').value, ch: +$('q-ch').value };
+  say($('searchMsg'), `${n} nuit${n > 1 ? 's' : ''}, du ${frDate(a)} au ${frDate(d)}.`);
+  const people = lastSearch.ad + lastSearch.ch;
+  $('cats').innerHTML = (data || []).map(c => {
+    const fits = people <= c.capacite, free = c.disponibles;
+    const pill = !fits ? `<span class="pill p-mut">Jusqu’à ${esc(c.capacite)} personnes</span>` : free < 1 ? '<span class="pill p-bad">Complet</span>' : free <= 3 ? `<span class="pill p-warn">Plus que ${esc(free)}</span>` : `<span class="pill p-ok">${esc(free)} disponibles</span>`;
+    const price = c.tarif_nuit_usd ? `${usd(c.tarif_nuit_usd)} la nuit · ${usd(c.tarif_nuit_usd * n)} au total` : 'Tarif communiqué à la confirmation';
+    return `<article class="cat"><div><h3>${esc(c.nom)}</h3><div class="meta">${esc(c.surface_m2)} m² · ${esc(c.capacite)} personnes au plus · ${price}</div></div>
+      <div class="right">${pill}<button class="btn gold" data-book="${esc(c.categorie_code)}" ${!fits || free < 1 ? 'disabled' : ''}>${session ? 'Demander' : 'Se connecter pour réserver'}</button></div></article>`;
+  }).join('');
+});
+$('cats').addEventListener('click', async e => {
+  const b = e.target.closest('[data-book]'); if (!b || !lastSearch) return;
+  if (!session) { show('auth'); authMode('login'); say($('authMsg'), 'Connectez-vous ou créez un compte pour envoyer votre demande. Vos dates restent en mémoire.'); return; }
+  b.disabled = true; b.textContent = 'Envoi…';
+  const { data, error } = await sb.rpc('demander_reservation', { p_categorie: b.dataset.book, p_arrivee: lastSearch.a, p_depart: lastSearch.d,
+    p_adultes: lastSearch.ad, p_enfants: lastSearch.ch, p_demandes: $('q-note').value.trim() || null });
+  if (error) { b.disabled = false; b.textContent = 'Demander'; say($('searchMsg'), fr(error), 'err'); return; }
+  $('cats').innerHTML = ''; $('q-note').value = '';
+  say($('searchMsg'), `Demande envoyée, référence ${data}. La réception vous confirmera la réservation. Vous la retrouvez dans « Mes réservations ».`, 'ok');
+});
+
+// --- mes réservations ---------------------------------------------------------------------
+async function loadReservations() {
+  if (!session) return;
+  $('resList').innerHTML = '<div class="empty">Chargement…</div>';
+  const { data, error } = await sb.from('reservations').select('id,reference,date_arrivee,date_depart,adultes,enfants,statut,chambre_numero,categories_chambre(nom)').order('date_arrivee', { ascending: false });
+  if (error) { $('resList').innerHTML = ''; say($('resMsg'), fr(error), 'err'); return; }
+  say($('resMsg'), '');
+  if (!data.length) { $('resList').innerHTML = '<div class="empty">Aucune réservation pour l’instant. Ouvrez l’onglet « Réserver » pour faire votre première demande.</div>'; return; }
+  const todayIso = isoLocal(new Date());
+  $('resList').innerHTML = data.map(r => {
+    const [label, cls] = STATUS[r.statut] || [r.statut, 'p-mut'];
+    const canCancel = (r.statut === 'demande' || r.statut === 'confirmee') && r.date_arrivee > todayIso;
+    const n = nights(r.date_arrivee, r.date_depart);
+    return `<article class="ritem"><div><div class="ref">${esc(r.reference)} · ${esc(r.categories_chambre?.nom || '')}</div>
+      <div class="d">Du ${frDate(r.date_arrivee)} au ${frDate(r.date_depart)} · ${n} nuit${n > 1 ? 's' : ''} · ${esc(r.adultes)} adulte${r.adultes > 1 ? 's' : ''}${r.enfants ? ', ' + esc(r.enfants) + ' enfant' + (r.enfants > 1 ? 's' : '') : ''}${r.chambre_numero ? ' · chambre ' + esc(r.chambre_numero) : ''}</div></div>
+      <div style="display:grid;gap:8px;justify-items:end"><span class="pill ${cls}">${label}</span>${canCancel ? `<button class="btn danger" data-cancel="${esc(r.id)}" style="min-height:38px">Annuler</button>` : ''}</div></article>`;
+  }).join('');
+}
+$('resList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cancel]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Confirmer l’annulation'; return; }
+  b.disabled = true;
+  const { error } = await sb.rpc('annuler_ma_reservation', { p_id: b.dataset.cancel });
+  if (error) { b.disabled = false; say($('resMsg'), fr(error), 'err'); return; }
+  say($('resMsg'), 'Réservation annulée.', 'ok'); loadReservations();
+});
+
+// --- profil -------------------------------------------------------------------------------------
+function fillProfil() {
+  if (!profil) return;
+  $('p-prenom').value = profil.prenom || ''; $('p-nom').value = profil.nom || ''; $('p-tel').value = profil.telephone || '';
+  $('p-pays').value = profil.pays || ''; $('p-langue').value = profil.langue || 'fr'; $('p-mail').value = profil.email || session.user.email;
+  say($('profilMsg'), '');
+}
+$('f-profil').addEventListener('submit', async e => {
+  e.preventDefault(); busy(e.target, true);
+  const row = { prenom: $('p-prenom').value.trim().slice(0, 80) || null, nom: $('p-nom').value.trim().slice(0, 80) || null,
+    telephone: $('p-tel').value.trim().slice(0, 40) || null, pays: $('p-pays').value.trim().slice(0, 60) || null, langue: $('p-langue').value };
+  const { error } = await sb.from('profils').update(row).eq('id', session.user.id);
+  busy(e.target, false);
+  if (error) { say($('profilMsg'), fr(error), 'err'); return; }
+  await loadProfil(); say($('profilMsg'), 'Profil enregistré.', 'ok');
+});
+
+loadLevels();
+}
+</script>
+</body>
+</html>
