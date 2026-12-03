@@ -295,10 +295,11 @@ footer .mark{font-size:22px}
 const rooms = [
   ['Chambre Deluxe', 48, 'Côté ville, lit de 2 m, salle de bains en pierre avec baignoire et douche séparées.', '40 chambres'],
   ['Chambre Premier', 48, 'Côté fleuve, vue sur le Congo et Brazzaville.', '40 chambres'],
-  ['Junior suite', 70, 'Aux extrémités des façades, avec salon ouvert et dressing.', '40 suites'],
-  ['Suite Ambassadeur', 180, 'Salon, salle à manger, bureau et accès au salon Club.', '3 suites, niveau 17'],
-  ['Suite Présidentielle', 350, 'Deux chambres, salle à manger de dix couverts, office de majordome.', '2 suites, niveau 18'],
-  ['Suite Royale Inata', 1000, "Un étage entier, ascenseur privé, jardin intérieur, salle de sport, hammam et bassin.", '1 suite, niveau 19']
+  ['Junior suite', 70, 'Aux extrémités des façades, avec salon ouvert et dressing.', '36 suites'],
+  ['Suite Senior', 110, 'Suite d’angle au 16e étage, salon séparé, double vue sur le fleuve et la ville.', '4 suites, niveau 16'],
+  ['Suite Ambassadeur', 180, 'Salon, salle à manger, bureau et accès au salon Club.', '3 suites · sur demande officielle'],
+  ['Suite Présidentielle', 350, 'Deux chambres, salle à manger de dix couverts, office de majordome.', '2 suites · sur demande officielle'],
+  ['Suite Royale Inata', 1000, "Un étage entier, ascenseur privé, jardin intérieur, salle de sport, hammam et bassin.", '1 suite · sur demande officielle']
 ];
 const fmt = n => n.toLocaleString('fr-FR');
 document.getElementById('rooms').innerHTML = rooms.map(([t, s, d, n]) =>
