@@ -360,7 +360,7 @@ $('f-search').addEventListener('submit', async e => {
 });
 $('cats').addEventListener('click', async e => {
   const b = e.target.closest('[data-book]'); if (!b || !lastSearch) return;
-  if (!session) { show('auth'); authMode('login'); say($('authMsg'), 'Connectez-vous ou créez un compte pour envoyer votre demande. Vos dates restent en mémoire.'); return; }
+  if (!session) { history.replaceState(null, '', '#reserver'); show('auth'); authMode('login'); say($('authMsg'), 'Connectez-vous ou créez un compte pour envoyer votre demande. Vos dates restent en mémoire.'); return; }
   b.disabled = true; b.textContent = 'Envoi…';
   const { data, error } = await sb.rpc('demander_reservation', { p_categorie: b.dataset.book, p_arrivee: lastSearch.a, p_depart: lastSearch.d,
     p_adultes: lastSearch.ad, p_enfants: lastSearch.ch, p_demandes: $('q-note').value.trim() || null });
