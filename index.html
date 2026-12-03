@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inata Kinshasa</title>
+<meta name="description" content="Inata, hôtel 5 étoiles au bord du fleuve Congo à Kinshasa. Ouverture prévue fin 2028.">
+<meta name="robots" content="noindex, nofollow"><!-- à retirer quand le site sera sur son domaine définitif -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calme, précis, hôtelier : peu de mots, beaucoup d'air, aucune promesse invérifiable.
+   IDEA   la porte de nuit sur le fleuve : la page se lit comme la tour, du fleuve au sommet.
+   PICTURE la tour Inata dessinée de nuit, piliers en résille kuba, fenêtres qui s'allument, reflet dans le fleuve.
+   COLOUR et TYPE  charte Inata : bleu marine, or champagne, ivoire, gris pierre ; Syne pour le nom, Manrope pour le texte.
+   LAYOUT bandes pleine largeur, contenu jusqu'à 1240 px, une colonne sous 600 px. */
+:root{color-scheme:light dark;
+  --navy:#14233c;--night:#0c1729;--gold:#b08d57;--goldl:#d4b27a;--ivory:#f5f0e6;--stone:#8c8f94;
+  --bg:light-dark(#f5f0e6,#0c1729);--panel:light-dark(#ffffff,#14233c);--ink:light-dark(#14233c,#efe9de);
+  --text:light-dark(#2b3342,#cdd3dd);--muted:light-dark(#646b78,#9aa3b2);--line:light-dark(#ddd6c8,#26344e);--acc:light-dark(#8f6f3e,#d4b27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,"Segoe UI",sans-serif;color:var(--ink);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.2vw,46px)}h3{font-size:20px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+/* en-tête */
+header{position:sticky;top:0;z-index:20;background:var(--night);color:var(--ivory);border-bottom:1px solid #22314c}
+header .wrap{display:flex;align-items:center;gap:24px;padding:12px max(5vw,16px)}
+.mark{font-family:Syne,sans-serif;font-weight:700;font-size:26px;text-decoration:none;color:var(--ivory)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;font-size:14px;font-weight:600;color:#c9ccd2;padding:10px 12px;border-radius:4px}
+nav a:hover,nav a:focus-visible{color:var(--ivory);background:#1b2b47}
+nav a.cta{color:var(--night);background:var(--goldl)}
+nav a.cta:hover{background:#e3c592;color:var(--night)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--goldl);outline-offset:2px}
+/* première vue */
+.hero{background:radial-gradient(120% 90% at 70% 10%,#1d3152 0%,var(--night) 58%);color:var(--ivory);padding:clamp(32px,5vw,72px) max(5vw,16px) 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero .copy{padding-bottom:clamp(40px,7vw,110px)}
+.name{font-family:Syne,sans-serif;font-weight:700;font-size:clamp(84px,13vw,176px);line-height:.9;color:var(--ivory);margin:0 0 18px}
+.lede{font-size:clamp(18px,1.9vw,22px);color:#dfe3ea;max-width:30ch;margin-bottom:26px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 30px;padding:0;list-style:none;color:#c9ccd2;font-size:14.5px}
+.facts b{display:block;font-family:Syne,sans-serif;font-size:24px;color:var(--goldl);font-weight:700}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;font:700 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.gold{background:var(--goldl);color:var(--night)}.btn.gold:hover{background:#e3c592}
+.btn.line{color:var(--ivory);box-shadow:inset 0 0 0 1.5px #5b6a85;margin-left:8px}.btn.line:hover{box-shadow:inset 0 0 0 1.5px var(--goldl)}
+.tower{width:100%;height:auto;display:block;max-height:78vh}
+.win{transition:opacity 1.2s ease}
+/* sections */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:start}
+.kicker{font-size:14px;font-weight:600;color:var(--acc);margin-bottom:10px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 36px;margin-top:40px}
+.idea{border-top:1px solid var(--line);padding-top:16px}
+.idea h3{margin-bottom:6px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:36px}
+.room{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:6px}
+.room .sz{font-family:Syne,sans-serif;font-size:30px;color:var(--acc);font-weight:700;white-space:nowrap}
+.room .sz small{font-size:15px;font-family:Manrope,sans-serif;color:var(--muted);font-weight:600}
+.room p{margin:0;font-size:15px}
+.room .n{font-size:13.5px;color:var(--muted);margin-top:auto;padding-top:8px}
+.dark{background:var(--night);color:#cdd3dd}.dark h2,.dark h3{color:var(--ivory)}.dark .kicker{color:var(--goldl)}
+.levels{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid #26344e}
+.levels li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid #26344e}
+.levels .lv{font-family:Syne,sans-serif;color:var(--goldl);font-size:15px;font-weight:700;white-space:nowrap;padding-top:3px}
+.levels h3{font-size:19px;margin-bottom:4px}.levels p{margin:0;font-size:15px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hall{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:26px}
+.hall dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0}
+.hall dt{color:var(--muted);font-size:14px}.hall dd{margin:0;color:var(--ink);font-weight:600}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;margin:28px 0 0;padding:0;list-style:none}
+.steps li{border-left:2px solid var(--gold);padding:2px 0 2px 14px}
+.steps b{display:block;color:var(--ink);font-family:Syne,sans-serif;font-size:18px}
+/* formulaire */
+form{display:grid;gap:16px;max-width:620px}
+label{font-size:14px;font-weight:600;color:var(--ink);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--text)}
+.check input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none}
+.notice{border-left:2px solid var(--gold);padding:10px 14px;background:var(--panel);font-size:15px;color:var(--ink)}
+footer{background:var(--night);color:#9aa3b2;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;padding:36px max(5vw,16px)}
+footer .mark{font-size:22px}
+@media(max-width:860px){.hero .wrap,.intro,.split{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-bottom:8px}.tower{max-height:62vh;margin:0 auto}}
+@media(max-width:600px){header .wrap{flex-wrap:wrap;gap:6px}nav{margin-left:0;width:100%}.row2{grid-template-columns:minmax(0,1fr)}.levels li{grid-template-columns:minmax(0,1fr);gap:4px}.btn.line{margin:10px 0 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.win{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top">Inata</a>
+    <nav aria-label="Sections">
+      <a href="#hotel">L'hôtel</a><a href="#sejourner">Séjourner</a><a href="#tables">Tables</a>
+      <a href="#evenements">Événements</a><a href="#couronne">Bien-être</a><a href="#projet">Le projet</a>
+      <a class="cta" href="#liste">Liste d'attente</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <p class="name">Inata</p>
+      <p class="lede">Un hôtel 5 étoiles au bord du fleuve Congo, à Kinshasa. Ouverture prévue fin 2028.</p>
+      <ul class="facts">
+        <li><b>126</b>chambres et suites</li>
+        <li><b>1 270 m²</b>de grande salle</li>
+        <li><b>88 m</b>tennis et piscine sur le toit</li>
+      </ul>
+      <a class="btn gold" href="#liste">Rejoindre la liste d'attente</a><a class="btn line" href="#projet">Découvrir le projet</a>
+    </div>
+    <svg class="tower" id="tower" viewBox="0 0 600 720" role="img" aria-label="Dessin de la tour Inata de nuit, deux piliers en résille dorée encadrant un corps de verre éclairé, son reflet dans le fleuve">
+      <defs>
+        <pattern id="kuba" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="#3d2c1b"/>
+          <path d="M11 1 L21 11 L11 21 L1 11 Z" fill="none" stroke="#d4b27a" stroke-width="1.6"/>
+          <path d="M11 6 L16 11 L11 16 L6 11 Z" fill="none" stroke="#b08d57" stroke-width="1.1"/>
+        </pattern>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b2f4f"/><stop offset=".5" stop-color="#22395e"/><stop offset="1" stop-color="#162843"/></linearGradient>
+        <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2d4a"/><stop offset="1" stop-color="#0c1729"/></linearGradient>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="refl"><rect x="0" y="600" width="600" height="120" fill="url(#fade)"/></mask>
+        <linearGradient id="hf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="hmask"><rect x="0" y="590" width="600" height="130" fill="url(#hf)"/></mask>
+        <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4b27a" stop-opacity=".35"/><stop offset="1" stop-color="#d4b27a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="stars" fill="#e8e2d4"></g>
+      <ellipse cx="300" cy="560" rx="260" ry="70" fill="url(#halo)"/>
+      <g id="bldg">
+        <rect x="192" y="88" width="26" height="512" fill="url(#kuba)"/>
+        <rect x="382" y="88" width="26" height="512" fill="url(#kuba)"/>
+        <rect x="218" y="134" width="164" height="330" fill="url(#glass)"/>
+        <g id="wins"></g>
+        <g stroke="#b08d57" stroke-opacity=".55" stroke-width="1" id="fins"></g>
+        <rect x="218" y="464" width="164" height="52" fill="#1c3050"/>
+        <path id="truss" fill="none" stroke="#d4b27a" stroke-width="3" d=""/>
+        <rect x="218" y="516" width="164" height="52" fill="#d9b779" opacity=".92"/>
+        <g stroke="#7a5c33" stroke-width="1.2" id="bfins"></g>
+        <rect x="218" y="568" width="164" height="32" fill="#2a3e5f"/>
+        <rect x="248" y="574" width="50" height="26" fill="#f0d39b" opacity=".85"/>
+        <rect x="218" y="128" width="164" height="6" fill="#101d33"/>
+        <path id="crown" fill="none" stroke="#d4b27a" stroke-width="1.4" d=""/>
+        <rect x="192" y="86" width="216" height="4" fill="#d4b27a"/>
+      </g>
+      <g mask="url(#hmask)">
+      <rect x="0" y="600" width="600" height="120" fill="url(#river)"/>
+      <use href="#bldg" transform="translate(0 1200) scale(1 -1)" mask="url(#refl)" opacity=".5"/>
+      <rect x="0" y="599" width="600" height="2" fill="#2c4166"/>
+      <g fill="#d4b27a" opacity=".5"><rect x="250" y="618" width="80" height="1.5"/><rect x="236" y="634" width="120" height="1.5"/><rect x="262" y="652" width="60" height="1.5"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="band" id="hotel">
+  <div class="wrap intro">
+    <div>
+      <div class="kicker">La Porte du Fleuve</div>
+      <h2>Une tour qui s'ouvre sur le fleuve</h2>
+    </div>
+    <div>
+      <p>Deux piliers habillés de bronze se dressent à l'est et à l'ouest. Entre eux, un corps de verre regarde au nord le fleuve Congo et Brazzaville, au sud la ville. La nuit, la résille des piliers s'allume et signe la tour de loin.</p>
+      <p>Inata réunit à Kinshasa ce que l'on attend des grandes maisons de luxe : des chambres généreuses, des tables qui font venir la ville, une grande salle pour les plus beaux événements et un service attentif, de l'aéroport jusqu'au départ.</p>
+    </div>
+  </div>
+  <div class="wrap ideas">
+    <div class="idea"><h3>Au calme, au-dessus de la ville</h3><p>Les chambres commencent au 7e étage, autour d'un jardin intérieur suspendu sur douze niveaux.</p></div>
+    <div class="idea"><h3>Une identité congolaise</h3><p>Art contemporain congolais, bois et pierres du pays, géométries inspirées des textiles kuba, cuisine des provinces revisitée.</p></div>
+    <div class="idea"><h3>Tout fonctionne, toujours</h3><p>Énergie de secours, réserve d'eau traitée, fibre de deux opérateurs : aucune coupure visible pour nos hôtes.</p></div>
+    <div class="idea"><h3>Discrétion</h3><p>Entrée et ascenseur réservés aux personnalités, étages privatisables pour les délégations.</p></div>
+  </div>
+</section>
+
+<section class="band" id="sejourner" style="padding-top:0">
+  <div class="wrap">
+    <div class="kicker">Séjourner</div>
+    <h2>Chambres et suites</h2>
+    <div class="rooms" id="rooms"></div>
+  </div>
+</section>
+
+<section class="band dark" id="tables">
+  <div class="wrap">
+    <div class="kicker">Tables et bars</div>
+    <h2>De la pâtisserie du matin au bar du sommet</h2>
+    <ul class="levels" id="levels"></ul>
+  </div>
+</section>
+
+<section class="band" id="evenements">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Événements</div>
+      <h2>La grande salle, une boîte de lumière</h2>
+      <p style="margin-top:16px">Au premier étage, la grande salle s'étend sans un seul poteau et s'avance au-dessus de l'entrée. Les invités y arrivent par leur propre entrée, sans traverser le hall de l'hôtel. Mariages, galas, conférences et cérémonies officielles y trouvent leur place.</p>
+      <a class="btn gold" href="#liste" data-interest="evenement" style="margin-top:8px">Parler de votre événement</a>
+    </div>
+    <div class="hall">
+      <dl>
+        <dt>Surface</dt><dd>1 270 m², sans poteau</dd>
+        <dt>Hauteur libre</dt><dd>8,5 m</dd>
+        <dt>Dîner assis</dt><dd>Environ 900 invités</dd>
+        <dt>Division</dt><dd>Trois salons par cloisons mobiles</dd>
+        <dt>Réunions</dt><dd>Salles modulables, salle du conseil, centre d'affaires</dd>
+        <dt>Services</dt><dd>Entrée séparée, loges, régie son et lumière, cuisine de banquet</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="couronne">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Bien-être</div>
+      <h2>La Couronne, à 88 mètres</h2>
+      <p style="margin-top:16px">Sur le toit, sous une résille dorée tendue entre les deux piliers : un court de tennis, une piscine à débordement tournée vers le fleuve et un bar. Plus bas, au 6e étage, le spa, la salle de sport ouverte jour et nuit et une piscine intérieure.</p>
+    </div>
+    <ul class="levels" style="margin-top:0">
+      <li><span class="lv">Toit</span><div><h3>Tennis et piscine</h3><p>Court de tennis protégé du vent, piscine à débordement, bar de la Couronne.</p></div></li>
+      <li><span class="lv">Niveau 6</span><div><h3>Spa</h3><p>Cabines de soins, hammam, sauna, piscine intérieure, coiffure et soins des mains.</p></div></li>
+      <li><span class="lv">Niveau 6</span><div><h3>Sport</h3><p>Salle de sport ouverte jour et nuit, studio de cours, coachs.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="projet">
+  <div class="wrap split">
+    <figure>
+      <img src="assets/maquette.jpg" alt="Maquette d'étude de la tour Inata vue du ciel, le fleuve en arrière-plan" width="1400" height="875" loading="lazy">
+      <figcaption>Maquette d'étude, décembre 2026. Le dessin définitif sera établi par les architectes.</figcaption>
+    </figure>
+    <div>
+      <div class="kicker">Le projet</div>
+      <h2>Le premier d'une famille d'hôtels</h2>
+      <p style="margin-top:16px">Inata naît à Kinshasa avec l'ambition de devenir une marque hôtelière africaine reconnue au-delà des frontières. Ce premier hôtel ouvre la voie à d'autres adresses dans la capitale, puis ailleurs.</p>
+      <ol class="steps">
+        <li><b>Janvier 2027</b>Lancement du projet</li>
+        <li><b>2027 et 2028</b>Construction et aménagement</li>
+        <li><b>Fin 2028</b>Ouverture prévue</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="liste" style="padding-top:0">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <div class="kicker">Liste d'attente</div>
+      <h2>Soyez informé en premier</h2>
+      <p style="margin-top:16px">Séjour, mariage, conférence, partenariat ou candidature : laissez-nous vos coordonnées et l'objet de votre intérêt. Nous vous écrirons à l'ouverture des réservations.</p>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2">
+        <div><label for="f-nom">Nom complet</label><input id="f-nom" name="nom" autocomplete="name" required></div>
+        <div><label for="f-mail">Adresse e-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="row2">
+        <div><label for="f-tel">Téléphone (facultatif)</label><input id="f-tel" name="tel" type="tel" autocomplete="tel"></div>
+        <div><label for="f-sujet">Votre intérêt</label>
+          <select id="f-sujet" name="sujet">
+            <option value="sejour">Un séjour</option><option value="evenement">Un mariage ou un événement</option>
+            <option value="affaires">Une conférence ou un séminaire</option><option value="partenariat">Un partenariat ou un investissement</option>
+            <option value="emploi">Travailler chez Inata</option>
+          </select></div>
+      </div>
+      <div><label for="f-msg">Message (facultatif)</label><textarea id="f-msg" name="message" maxlength="2000"></textarea></div>
+      <div hidden aria-hidden="true"><label for="f-web">Site web</label><input id="f-web" name="site_web" tabindex="-1" autocomplete="off"></div>
+      <label class="check" for="f-ok"><input id="f-ok" type="checkbox" required> J'accepte qu'Inata conserve ces informations pour me recontacter au sujet de l'ouverture.</label>
+      <div><button class="btn gold" type="submit">Envoyer</button></div>
+      <p class="notice" id="f-out" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><span class="mark">Inata</span><br>Hotels &amp; Residences · Kinshasa, République démocratique du Congo</div>
+    <div>Projet en cours. Les informations de ce site sont indicatives et peuvent évoluer.<br>© 2026 Inata</div>
+  </div>
+</footer>
+
+<script>
+{
+const rooms = [
+  ['Chambre Deluxe', 48, 'Côté ville, lit de 2 m, salle de bains en pierre avec baignoire et douche séparées.', '40 chambres'],
+  ['Chambre Premier', 48, 'Côté fleuve, vue sur le Congo et Brazzaville.', '40 chambres'],
+  ['Junior suite', 70, 'Aux extrémités des façades, avec salon ouvert et dressing.', '40 suites'],
+  ['Suite Ambassadeur', 180, 'Salon, salle à manger, bureau et accès au salon Club.', '3 suites, niveau 17'],
+  ['Suite Présidentielle', 350, 'Deux chambres, salle à manger de dix couverts, office de majordome.', '2 suites, niveau 18'],
+  ['Suite Royale Inata', 1000, "Un étage entier, ascenseur privé, jardin intérieur, salle de sport, hammam et bassin.", '1 suite, niveau 19']
+];
+const fmt = n => n.toLocaleString('fr-FR');
+document.getElementById('rooms').innerHTML = rooms.map(([t, s, d, n]) =>
+  `<article class="room"><div class="sz">${fmt(s)} <small>m²</small></div><h3>${t}</h3><p>${d}</p><div class="n">${n}</div></article>`).join('');
+
+const tables = [
+  ['Niveau 20', 'Restaurant gastronomique', 'Au sommet de la tour, une cuisine de chef face au fleuve, salon privé de douze places.'],
+  ['Niveau 20', 'Bar du sommet', 'Vue sur le fleuve et Brazzaville, musique live le soir.'],
+  ['Niveau 4', 'Restaurant congolais', 'Les cuisines des provinces revisitées, des produits du pays.'],
+  ['Niveau 4', 'Salon cigares et spiritueux', 'Pour les rendez-vous discrets.'],
+  ['Niveau 3', 'Restaurant toute la journée', "Petit-déjeuner, déjeuner d'affaires, buffet du dimanche."],
+  ['Rez-de-chaussée', 'Salon du hall et pâtisserie', 'Thé, café, pâtisserie et chocolat maison, à emporter aussi.']
+];
+document.getElementById('levels').innerHTML = tables.map(([l, t, d]) =>
+  `<li><span class="lv">${l}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+
+// dessin de la tour
+const svgns = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs) => { const e = document.createElementNS(svgns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = document.getElementById('stars');
+for (let i = 0; i < 46; i++) stars.appendChild(mk('circle', { cx: (rnd() * 600).toFixed(1), cy: (rnd() * 420).toFixed(1), r: (0.5 + rnd() * 1.1).toFixed(2), opacity: (0.25 + rnd() * 0.6).toFixed(2) }));
+const wins = document.getElementById('wins'); const winEls = [];
+for (let f = 0; f < 17; f++) {
+  const y = 136 + f * 19.3;
+  wins.appendChild(mk('rect', { x: 218, y: y + 17.6, width: 164, height: 1.2, fill: '#0e1a2e' }));
+  for (let b = 0; b < 6; b++) {
+    const w = mk('rect', { class: 'win', x: 220 + b * 27, y: y + 3, width: 24, height: 13, fill: rnd() < 0.5 ? '#f0cf92' : '#e7b96f', opacity: 0 });
+    wins.appendChild(w); winEls.push([w, rnd() < 0.72 ? (0.55 + rnd() * 0.4) : 0.06]);
+  }
+}
+const fins = document.getElementById('fins');
+for (let x = 222; x < 382; x += 7.4) fins.appendChild(mk('line', { x1: x, y1: 134, x2: x, y2: 464 }));
+const bfins = document.getElementById('bfins');
+for (let x = 223; x < 382; x += 6) bfins.appendChild(mk('line', { x1: x, y1: 516, x2: x, y2: 568 }));
+let d = 'M218 464 H382 M218 516 H382'; const pw = 164 / 6;
+for (let i = 0; i < 6; i++) { const x = 218 + i * pw; d += ` M${x} 516 L${x + pw / 2} 464 L${x + pw} 516`; }
+document.getElementById('truss').setAttribute('d', d);
+let c = ''; for (let x = 196; x <= 394; x += 12) c += ` M${x} 90 L${x + 10} 100 M${x + 10} 90 L${x} 100`;
+document.getElementById('crown').setAttribute('d', c);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+winEls.forEach(([w, o], i) => { if (reduce) w.setAttribute('opacity', o); else setTimeout(() => w.setAttribute('opacity', o), 200 + (winEls.length - i) * 14); });
+
+// formulaire : enregistre l'inscription dans la table Supabase « inscriptions » (ajout seul, aucune lecture possible)
+const SUPABASE_URL = 'https://tzqndfiqftfxfhcjzjmv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VHL9uGW6U_XuyIhEyNFrqg_w1vpbxa9'; // clé publique, prévue pour le navigateur
+document.querySelectorAll('[data-interest]').forEach(a => a.addEventListener('click', () => { document.getElementById('f-sujet').value = a.dataset.interest; }));
+const form = document.getElementById('form'), out = document.getElementById('f-out'), sendBtn = form.querySelector('button[type=submit]');
+const say = t => { out.hidden = false; out.textContent = t; };
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const nom = form.nom.value.trim(), mail = form.email.value.trim();
+  if (nom.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { say('Indiquez votre nom et une adresse e-mail valide.'); return; }
+  if (!document.getElementById('f-ok').checked) { say('Cochez la case d’accord pour que nous puissions vous recontacter.'); return; }
+  if (form.site_web.value) { form.reset(); say('Merci, votre inscription est enregistrée.'); return; }
+  const row = { nom: nom.slice(0, 120), email: mail.slice(0, 200), telephone: form.tel.value.trim().slice(0, 40) || null,
+    sujet: form.sujet.value, message: form.message.value.trim().slice(0, 2000) || null, consentement: true, source: 'site' };
+  sendBtn.disabled = true; say('Envoi en cours…');
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/inscriptions', { method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+    if (r.ok) { form.reset(); say('Merci, votre inscription est enregistrée. Nous vous écrirons à l’ouverture des réservations.'); }
+    else say('L’inscription n’a pas pu être enregistrée. Vérifiez vos informations et réessayez.');
+  } catch (err) {
+    say('L’envoi n’a pas abouti : votre inscription n’a pas été enregistrée. Vérifiez votre connexion et réessayez. Dans l’aperçu privé, l’envoi est bloqué : il fonctionnera sur le site en ligne.');
+  } finally { sendBtn.disabled = false; }
+});
+}
+</script>
+</body>
+</html>
